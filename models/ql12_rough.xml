@@ -1,0 +1,221 @@
+<mujoco model="QL-12">
+  <compiler angle="radian" autolimits="true"/>
+  <option timestep="0.002" integrator="implicitfast" cone="pyramidal"/>
+  <visual>
+    <global offwidth="1280" offheight="720"/>
+    <quality shadowsize="4096"/>
+    <headlight ambient="0.35 0.35 0.35" diffuse="0.6 0.6 0.6" specular="0.1 0.1 0.1"/>
+  </visual>
+  <asset>
+    <texture type="skybox" builtin="gradient" rgb1="0.55 0.7 0.9" rgb2="0.1 0.15 0.25" width="512" height="512"/>
+    <texture name="grid" type="2d" builtin="checker" rgb1="0.82 0.84 0.86" rgb2="0.70 0.72 0.75" width="512" height="512" mark="edge" markrgb="0.6 0.62 0.65"/>
+    <material name="grid" texture="grid" texrepeat="8 8" reflectance="0.05"/>
+    <material name="trunk" rgba="0.95 0.45 0.10 1"/>
+    <material name="thigh" rgba="0.18 0.20 0.24 1"/>
+    <material name="calf" rgba="0.30 0.33 0.38 1"/>
+    <material name="motor" rgba="0.10 0.10 0.12 1"/>
+    <material name="foot" rgba="0.05 0.05 0.05 1"/>
+  </asset>
+  <default>
+    <joint damping="0.02" armature="0.00486"/>
+    <geom contype="1" conaffinity="0" friction="0.8 0.02 0.01"/>
+    <default class="leg"/>
+    <default class="visual"><geom contype="0" conaffinity="0" group="1" mass="0"/></default>
+    <default class="limb"><geom mass="0" contype="0" conaffinity="0"/></default>
+    <default class="foot"><geom mass="0" material="foot" condim="3" priority="1" friction="0.8 0.02 0.01"/></default>
+    <default class="terrain"><geom contype="1" conaffinity="1" condim="3"/></default>
+  </default>
+  <worldbody>
+    <light name="sun" pos="2 -2 4" dir="-0.4 0.4 -1" directional="true" diffuse="0.7 0.7 0.7" castshadow="true"/>
+    <camera name="overview" pos="2.3 -3.6 3.4" xyaxes="1 0 0 0 0.69 0.72"/>
+    <geom name="floor" type="plane" size="0 0 0.05" material="grid" class="terrain"/>
+    <geom name="obs0" type="box" pos="0.925 -0.875 0.00955443" size="0.125 0.125 0.00955443" euler="0 0 0" rgba="0.55 0.6 0.68 1" class="terrain"/>
+    <geom name="obs1" type="box" pos="0.925 -0.625 0.0040468" size="0.125 0.125 0.0040468" euler="0 0 0" rgba="0.55 0.6 0.68 1" class="terrain"/>
+    <geom name="obs2" type="box" pos="0.925 0.125 0.0121991" size="0.125 0.125 0.0121991" euler="0 0 0" rgba="0.55 0.6 0.68 1" class="terrain"/>
+    <geom name="obs3" type="box" pos="0.925 0.375 0.0136913" size="0.125 0.125 0.0136913" euler="0 0 0" rgba="0.55 0.6 0.68 1" class="terrain"/>
+    <geom name="obs4" type="box" pos="0.925 0.625 0.00909954" size="0.125 0.125 0.00909954" euler="0 0 0" rgba="0.55 0.6 0.68 1" class="terrain"/>
+    <geom name="obs5" type="box" pos="0.925 0.875 0.0109424" size="0.125 0.125 0.0109424" euler="0 0 0" rgba="0.55 0.6 0.68 1" class="terrain"/>
+    <geom name="obs6" type="box" pos="1.175 -0.875 0.00815437" size="0.125 0.125 0.00815437" euler="0 0 0" rgba="0.55 0.6 0.68 1" class="terrain"/>
+    <geom name="obs7" type="box" pos="1.175 -0.625 0.0140261" size="0.125 0.125 0.0140261" euler="0 0 0" rgba="0.55 0.6 0.68 1" class="terrain"/>
+    <geom name="obs8" type="box" pos="1.175 -0.375 0.0122378" size="0.125 0.125 0.0122378" euler="0 0 0" rgba="0.55 0.6 0.68 1" class="terrain"/>
+    <geom name="obs9" type="box" pos="1.175 0.125 0.0128611" size="0.125 0.125 0.0128611" euler="0 0 0" rgba="0.55 0.6 0.68 1" class="terrain"/>
+    <geom name="obs10" type="box" pos="1.175 0.625 0.0109448" size="0.125 0.125 0.0109448" euler="0 0 0" rgba="0.55 0.6 0.68 1" class="terrain"/>
+    <geom name="obs11" type="box" pos="1.175 0.875 0.00263483" size="0.125 0.125 0.00263483" euler="0 0 0" rgba="0.55 0.6 0.68 1" class="terrain"/>
+    <geom name="obs12" type="box" pos="1.425 -0.875 0.0129477" size="0.125 0.125 0.0129477" euler="0 0 0" rgba="0.55 0.6 0.68 1" class="terrain"/>
+    <geom name="obs13" type="box" pos="1.425 -0.625 0.00812192" size="0.125 0.125 0.00812192" euler="0 0 0" rgba="0.55 0.6 0.68 1" class="terrain"/>
+    <geom name="obs14" type="box" pos="1.425 -0.375 0.00449568" size="0.125 0.125 0.00449568" euler="0 0 0" rgba="0.55 0.6 0.68 1" class="terrain"/>
+    <geom name="obs15" type="box" pos="1.425 -0.125 0.00634031" size="0.125 0.125 0.00634031" euler="0 0 0" rgba="0.55 0.6 0.68 1" class="terrain"/>
+    <geom name="obs16" type="box" pos="1.425 0.375 0.00186425" size="0.125 0.125 0.00186425" euler="0 0 0" rgba="0.55 0.6 0.68 1" class="terrain"/>
+    <geom name="obs17" type="box" pos="1.425 0.625 0.0100594" size="0.125 0.125 0.0100594" euler="0 0 0" rgba="0.55 0.6 0.68 1" class="terrain"/>
+    <geom name="obs18" type="box" pos="1.425 0.875 0.00970784" size="0.125 0.125 0.00970784" euler="0 0 0" rgba="0.55 0.6 0.68 1" class="terrain"/>
+    <geom name="obs19" type="box" pos="1.675 -0.875 0.00923078" size="0.125 0.125 0.00923078" euler="0 0 0" rgba="0.55 0.6 0.68 1" class="terrain"/>
+    <geom name="obs20" type="box" pos="1.675 -0.625 0.00575516" size="0.125 0.125 0.00575516" euler="0 0 0" rgba="0.55 0.6 0.68 1" class="terrain"/>
+    <geom name="obs21" type="box" pos="1.675 -0.375 0.0149581" size="0.125 0.125 0.0149581" euler="0 0 0" rgba="0.55 0.6 0.68 1" class="terrain"/>
+    <geom name="obs22" type="box" pos="1.675 -0.125 0.0147125" size="0.125 0.125 0.0147125" euler="0 0 0" rgba="0.55 0.6 0.68 1" class="terrain"/>
+    <geom name="obs23" type="box" pos="1.675 0.125 0.0102831" size="0.125 0.125 0.0102831" euler="0 0 0" rgba="0.55 0.6 0.68 1" class="terrain"/>
+    <geom name="obs24" type="box" pos="1.675 0.375 0.00975689" size="0.125 0.125 0.00975689" euler="0 0 0" rgba="0.55 0.6 0.68 1" class="terrain"/>
+    <geom name="obs25" type="box" pos="1.675 0.625 0.0103267" size="0.125 0.125 0.0103267" euler="0 0 0" rgba="0.55 0.6 0.68 1" class="terrain"/>
+    <geom name="obs26" type="box" pos="1.675 0.875 0.00583382" size="0.125 0.125 0.00583382" euler="0 0 0" rgba="0.55 0.6 0.68 1" class="terrain"/>
+    <geom name="obs27" type="box" pos="1.925 -0.875 0.00202645" size="0.125 0.125 0.00202645" euler="0 0 0" rgba="0.55 0.6 0.68 1" class="terrain"/>
+    <geom name="obs28" type="box" pos="1.925 -0.625 0.0108223" size="0.125 0.125 0.0108223" euler="0 0 0" rgba="0.55 0.6 0.68 1" class="terrain"/>
+    <geom name="obs29" type="box" pos="1.925 -0.375 0.00788031" size="0.125 0.125 0.00788031" euler="0 0 0" rgba="0.55 0.6 0.68 1" class="terrain"/>
+    <geom name="obs30" type="box" pos="1.925 -0.125 0.00465363" size="0.125 0.125 0.00465363" euler="0 0 0" rgba="0.55 0.6 0.68 1" class="terrain"/>
+    <geom name="obs31" type="box" pos="1.925 0.125 0.00728753" size="0.125 0.125 0.00728753" euler="0 0 0" rgba="0.55 0.6 0.68 1" class="terrain"/>
+    <geom name="obs32" type="box" pos="1.925 0.375 0.0133423" size="0.125 0.125 0.0133423" euler="0 0 0" rgba="0.55 0.6 0.68 1" class="terrain"/>
+    <geom name="obs33" type="box" pos="1.925 0.625 0.0140107" size="0.125 0.125 0.0140107" euler="0 0 0" rgba="0.55 0.6 0.68 1" class="terrain"/>
+    <geom name="obs34" type="box" pos="1.925 0.875 0.00536693" size="0.125 0.125 0.00536693" euler="0 0 0" rgba="0.55 0.6 0.68 1" class="terrain"/>
+    <geom name="obs35" type="box" pos="2.175 -0.875 0.00857295" size="0.125 0.125 0.00857295" euler="0 0 0" rgba="0.55 0.6 0.68 1" class="terrain"/>
+    <geom name="obs36" type="box" pos="2.175 -0.625 0.00482804" size="0.125 0.125 0.00482804" euler="0 0 0" rgba="0.55 0.6 0.68 1" class="terrain"/>
+    <geom name="obs37" type="box" pos="2.175 -0.375 0.0089145" size="0.125 0.125 0.0089145" euler="0 0 0" rgba="0.55 0.6 0.68 1" class="terrain"/>
+    <geom name="obs38" type="box" pos="2.175 -0.125 0.00506867" size="0.125 0.125 0.00506867" euler="0 0 0" rgba="0.55 0.6 0.68 1" class="terrain"/>
+    <geom name="obs39" type="box" pos="2.175 0.125 0.00587429" size="0.125 0.125 0.00587429" euler="0 0 0" rgba="0.55 0.6 0.68 1" class="terrain"/>
+    <geom name="obs40" type="box" pos="2.175 0.375 0.0133541" size="0.125 0.125 0.0133541" euler="0 0 0" rgba="0.55 0.6 0.68 1" class="terrain"/>
+    <geom name="obs41" type="box" pos="2.175 0.625 0.00340736" size="0.125 0.125 0.00340736" euler="0 0 0" rgba="0.55 0.6 0.68 1" class="terrain"/>
+    <geom name="obs42" type="box" pos="2.175 0.875 0.00934781" size="0.125 0.125 0.00934781" euler="0 0 0" rgba="0.55 0.6 0.68 1" class="terrain"/>
+    <geom name="obs43" type="box" pos="2.425 -0.625 0.0124897" size="0.125 0.125 0.0124897" euler="0 0 0" rgba="0.55 0.6 0.68 1" class="terrain"/>
+    <geom name="obs44" type="box" pos="2.425 -0.375 0.0118065" size="0.125 0.125 0.0118065" euler="0 0 0" rgba="0.55 0.6 0.68 1" class="terrain"/>
+    <geom name="obs45" type="box" pos="2.425 -0.125 0.00359054" size="0.125 0.125 0.00359054" euler="0 0 0" rgba="0.55 0.6 0.68 1" class="terrain"/>
+    <geom name="obs46" type="box" pos="2.425 0.125 0.0131473" size="0.125 0.125 0.0131473" euler="0 0 0" rgba="0.55 0.6 0.68 1" class="terrain"/>
+    <geom name="obs47" type="box" pos="2.425 0.625 0.00504176" size="0.125 0.125 0.00504176" euler="0 0 0" rgba="0.55 0.6 0.68 1" class="terrain"/>
+    <geom name="obs48" type="box" pos="2.425 0.875 0.00225419" size="0.125 0.125 0.00225419" euler="0 0 0" rgba="0.55 0.6 0.68 1" class="terrain"/>
+    <geom name="obs49" type="box" pos="2.675 -0.875 0.00675509" size="0.125 0.125 0.00675509" euler="0 0 0" rgba="0.55 0.6 0.68 1" class="terrain"/>
+    <geom name="obs50" type="box" pos="2.675 -0.625 0.0119449" size="0.125 0.125 0.0119449" euler="0 0 0" rgba="0.55 0.6 0.68 1" class="terrain"/>
+    <geom name="obs51" type="box" pos="2.675 -0.375 0.00345963" size="0.125 0.125 0.00345963" euler="0 0 0" rgba="0.55 0.6 0.68 1" class="terrain"/>
+    <geom name="obs52" type="box" pos="2.675 0.125 0.00606828" size="0.125 0.125 0.00606828" euler="0 0 0" rgba="0.55 0.6 0.68 1" class="terrain"/>
+    <geom name="obs53" type="box" pos="2.675 0.375 0.0029777" size="0.125 0.125 0.0029777" euler="0 0 0" rgba="0.55 0.6 0.68 1" class="terrain"/>
+    <geom name="obs54" type="box" pos="2.675 0.875 0.00870499" size="0.125 0.125 0.00870499" euler="0 0 0" rgba="0.55 0.6 0.68 1" class="terrain"/>
+    <geom name="obs55" type="box" pos="2.925 -0.875 0.00448044" size="0.125 0.125 0.00448044" euler="0 0 0" rgba="0.55 0.6 0.68 1" class="terrain"/>
+    <geom name="obs56" type="box" pos="2.925 -0.625 0.0100799" size="0.125 0.125 0.0100799" euler="0 0 0" rgba="0.55 0.6 0.68 1" class="terrain"/>
+    <geom name="obs57" type="box" pos="2.925 -0.375 0.00299273" size="0.125 0.125 0.00299273" euler="0 0 0" rgba="0.55 0.6 0.68 1" class="terrain"/>
+    <geom name="obs58" type="box" pos="2.925 -0.125 0.0141317" size="0.125 0.125 0.0141317" euler="0 0 0" rgba="0.55 0.6 0.68 1" class="terrain"/>
+    <geom name="obs59" type="box" pos="2.925 0.125 0.00547665" size="0.125 0.125 0.00547665" euler="0 0 0" rgba="0.55 0.6 0.68 1" class="terrain"/>
+    <geom name="obs60" type="box" pos="2.925 0.375 0.00158243" size="0.125 0.125 0.00158243" euler="0 0 0" rgba="0.55 0.6 0.68 1" class="terrain"/>
+    <geom name="obs61" type="box" pos="2.925 0.625 0.00943662" size="0.125 0.125 0.00943662" euler="0 0 0" rgba="0.55 0.6 0.68 1" class="terrain"/>
+    <geom name="obs62" type="box" pos="2.925 0.875 0.0139073" size="0.125 0.125 0.0139073" euler="0 0 0" rgba="0.55 0.6 0.68 1" class="terrain"/>
+    <geom name="obs63" type="box" pos="3.175 -0.875 0.00660566" size="0.125 0.125 0.00660566" euler="0 0 0" rgba="0.55 0.6 0.68 1" class="terrain"/>
+    <geom name="obs64" type="box" pos="3.175 -0.625 0.0143189" size="0.125 0.125 0.0143189" euler="0 0 0" rgba="0.55 0.6 0.68 1" class="terrain"/>
+    <geom name="obs65" type="box" pos="3.175 -0.375 0.00749844" size="0.125 0.125 0.00749844" euler="0 0 0" rgba="0.55 0.6 0.68 1" class="terrain"/>
+    <geom name="obs66" type="box" pos="3.175 -0.125 0.00637843" size="0.125 0.125 0.00637843" euler="0 0 0" rgba="0.55 0.6 0.68 1" class="terrain"/>
+    <geom name="obs67" type="box" pos="3.175 0.125 0.0093032" size="0.125 0.125 0.0093032" euler="0 0 0" rgba="0.55 0.6 0.68 1" class="terrain"/>
+    <geom name="obs68" type="box" pos="3.175 0.375 0.0149264" size="0.125 0.125 0.0149264" euler="0 0 0" rgba="0.55 0.6 0.68 1" class="terrain"/>
+    <geom name="obs69" type="box" pos="3.175 0.625 0.0142342" size="0.125 0.125 0.0142342" euler="0 0 0" rgba="0.55 0.6 0.68 1" class="terrain"/>
+    <geom name="obs70" type="box" pos="3.175 0.875 0.00690068" size="0.125 0.125 0.00690068" euler="0 0 0" rgba="0.55 0.6 0.68 1" class="terrain"/>
+    <geom name="obs71" type="box" pos="3.425 -0.875 0.0113659" size="0.125 0.125 0.0113659" euler="0 0 0" rgba="0.55 0.6 0.68 1" class="terrain"/>
+    <geom name="obs72" type="box" pos="3.425 -0.625 0.00746134" size="0.125 0.125 0.00746134" euler="0 0 0" rgba="0.55 0.6 0.68 1" class="terrain"/>
+    <geom name="obs73" type="box" pos="3.425 -0.375 0.00793968" size="0.125 0.125 0.00793968" euler="0 0 0" rgba="0.55 0.6 0.68 1" class="terrain"/>
+    <geom name="obs74" type="box" pos="3.425 -0.125 0.0117868" size="0.125 0.125 0.0117868" euler="0 0 0" rgba="0.55 0.6 0.68 1" class="terrain"/>
+    <geom name="obs75" type="box" pos="3.425 0.125 0.00621984" size="0.125 0.125 0.00621984" euler="0 0 0" rgba="0.55 0.6 0.68 1" class="terrain"/>
+    <geom name="obs76" type="box" pos="3.425 0.375 0.0110173" size="0.125 0.125 0.0110173" euler="0 0 0" rgba="0.55 0.6 0.68 1" class="terrain"/>
+    <geom name="obs77" type="box" pos="3.425 0.625 0.0106671" size="0.125 0.125 0.0106671" euler="0 0 0" rgba="0.55 0.6 0.68 1" class="terrain"/>
+    <geom name="obs78" type="box" pos="3.425 0.875 0.0139809" size="0.125 0.125 0.0139809" euler="0 0 0" rgba="0.55 0.6 0.68 1" class="terrain"/>
+    <geom name="obs79" type="box" pos="3.675 -0.875 0.00172399" size="0.125 0.125 0.00172399" euler="0 0 0" rgba="0.55 0.6 0.68 1" class="terrain"/>
+    <geom name="obs80" type="box" pos="3.675 -0.625 0.0109352" size="0.125 0.125 0.0109352" euler="0 0 0" rgba="0.55 0.6 0.68 1" class="terrain"/>
+    <geom name="obs81" type="box" pos="3.675 -0.375 0.0139114" size="0.125 0.125 0.0139114" euler="0 0 0" rgba="0.55 0.6 0.68 1" class="terrain"/>
+    <geom name="obs82" type="box" pos="3.675 -0.125 0.0145189" size="0.125 0.125 0.0145189" euler="0 0 0" rgba="0.55 0.6 0.68 1" class="terrain"/>
+    <geom name="obs83" type="box" pos="3.675 0.375 0.0129546" size="0.125 0.125 0.0129546" euler="0 0 0" rgba="0.55 0.6 0.68 1" class="terrain"/>
+    <geom name="obs84" type="box" pos="3.675 0.625 0.0147179" size="0.125 0.125 0.0147179" euler="0 0 0" rgba="0.55 0.6 0.68 1" class="terrain"/>
+    <geom name="obs85" type="box" pos="3.675 0.875 0.0143582" size="0.125 0.125 0.0143582" euler="0 0 0" rgba="0.55 0.6 0.68 1" class="terrain"/>
+    <body name="trunk" pos="0 0 0.3">
+      <camera name="track" mode="trackcom" pos="0.55 -1.05 0.45" xyaxes="0.89 0.45 0 -0.18 0.36 0.92"/>
+      <camera name="side" mode="trackcom" pos="0 -1.2 0.15" xyaxes="1 0 0 0 0.12 1"/>
+      <freejoint name="root"/>
+      <inertial pos="0 0 0" mass="5.2" diaginertia="0.0105733 0.0669067 0.0688133"/>
+      <geom name="trunk" type="box" size="0.19 0.06 0.05" material="trunk" mass="0"/>
+      <geom type="box" size="0.1045 0.0480 0.012" pos="0 0 0.0500" rgba="0.12 0.12 0.14 1" class="visual"/>
+      <geom type="box" size="0.015 0.0420 0.02" pos="0.1900 0 0.01" rgba="0.1 0.6 0.9 1" class="visual"/>
+      <site name="imu" pos="0 0 0" size="0.01"/>
+
+      <body name="FL_hip" pos="0.1881 0.04675 0">
+        <inertial pos="0 0.04 0" mass="0.55" diaginertia="0.00035 0.0005 0.00035"/>
+        <joint name="FL_abd" axis="1 0 0" range="-0.8 0.8" class="leg"/>
+        <geom type="cylinder" size="0.04 0.025" pos="0 0.0400 0" euler="1.5708 0 0" class="visual" material="motor"/>
+        <body name="FL_thigh" pos="0 0.08 0">
+          <inertial pos="0 0 -0.1065" mass="0.85" diaginertia="0.00321364 0.00321364 0.0003"/>
+          <joint name="FL_hip" axis="0 1 0" range="-1.2 3.4" class="leg"/>
+          <geom type="capsule" fromto="0 0 0 0 0 -0.213" size="0.022" material="thigh" class="limb"/>
+          <geom type="cylinder" size="0.042 0.03" euler="1.5708 0 0" class="visual" material="motor"/>
+          <body name="FL_calf" pos="0 0 -0.213">
+            <inertial pos="0 0 -0.11715" mass="0.16" diaginertia="0.00060492 0.00060492 3e-05"/>
+            <joint name="FL_knee" axis="0 1 0" range="-2.7 -0.6" class="leg"/>
+            <geom type="capsule" fromto="0 0 0 0 0 -0.193" size="0.014" material="calf" class="limb"/>
+            <geom name="FL_foot" type="sphere" pos="0 0 -0.213" size="0.02" class="foot"/>
+            <site name="FL_foot_site" pos="0 0 -0.213" size="0.005"/>
+          </body>
+        </body>
+      </body>
+      <body name="FR_hip" pos="0.1881 -0.04675 0">
+        <inertial pos="0 -0.04 0" mass="0.55" diaginertia="0.00035 0.0005 0.00035"/>
+        <joint name="FR_abd" axis="1 0 0" range="-0.8 0.8" class="leg"/>
+        <geom type="cylinder" size="0.04 0.025" pos="0 -0.0400 0" euler="1.5708 0 0" class="visual" material="motor"/>
+        <body name="FR_thigh" pos="0 -0.08 0">
+          <inertial pos="0 0 -0.1065" mass="0.85" diaginertia="0.00321364 0.00321364 0.0003"/>
+          <joint name="FR_hip" axis="0 1 0" range="-1.2 3.4" class="leg"/>
+          <geom type="capsule" fromto="0 0 0 0 0 -0.213" size="0.022" material="thigh" class="limb"/>
+          <geom type="cylinder" size="0.042 0.03" euler="1.5708 0 0" class="visual" material="motor"/>
+          <body name="FR_calf" pos="0 0 -0.213">
+            <inertial pos="0 0 -0.11715" mass="0.16" diaginertia="0.00060492 0.00060492 3e-05"/>
+            <joint name="FR_knee" axis="0 1 0" range="-2.7 -0.6" class="leg"/>
+            <geom type="capsule" fromto="0 0 0 0 0 -0.193" size="0.014" material="calf" class="limb"/>
+            <geom name="FR_foot" type="sphere" pos="0 0 -0.213" size="0.02" class="foot"/>
+            <site name="FR_foot_site" pos="0 0 -0.213" size="0.005"/>
+          </body>
+        </body>
+      </body>
+      <body name="RL_hip" pos="-0.1881 0.04675 0">
+        <inertial pos="0 0.04 0" mass="0.55" diaginertia="0.00035 0.0005 0.00035"/>
+        <joint name="RL_abd" axis="1 0 0" range="-0.8 0.8" class="leg"/>
+        <geom type="cylinder" size="0.04 0.025" pos="0 0.0400 0" euler="1.5708 0 0" class="visual" material="motor"/>
+        <body name="RL_thigh" pos="0 0.08 0">
+          <inertial pos="0 0 -0.1065" mass="0.85" diaginertia="0.00321364 0.00321364 0.0003"/>
+          <joint name="RL_hip" axis="0 1 0" range="-1.2 3.4" class="leg"/>
+          <geom type="capsule" fromto="0 0 0 0 0 -0.213" size="0.022" material="thigh" class="limb"/>
+          <geom type="cylinder" size="0.042 0.03" euler="1.5708 0 0" class="visual" material="motor"/>
+          <body name="RL_calf" pos="0 0 -0.213">
+            <inertial pos="0 0 -0.11715" mass="0.16" diaginertia="0.00060492 0.00060492 3e-05"/>
+            <joint name="RL_knee" axis="0 1 0" range="-2.7 -0.6" class="leg"/>
+            <geom type="capsule" fromto="0 0 0 0 0 -0.193" size="0.014" material="calf" class="limb"/>
+            <geom name="RL_foot" type="sphere" pos="0 0 -0.213" size="0.02" class="foot"/>
+            <site name="RL_foot_site" pos="0 0 -0.213" size="0.005"/>
+          </body>
+        </body>
+      </body>
+      <body name="RR_hip" pos="-0.1881 -0.04675 0">
+        <inertial pos="0 -0.04 0" mass="0.55" diaginertia="0.00035 0.0005 0.00035"/>
+        <joint name="RR_abd" axis="1 0 0" range="-0.8 0.8" class="leg"/>
+        <geom type="cylinder" size="0.04 0.025" pos="0 -0.0400 0" euler="1.5708 0 0" class="visual" material="motor"/>
+        <body name="RR_thigh" pos="0 -0.08 0">
+          <inertial pos="0 0 -0.1065" mass="0.85" diaginertia="0.00321364 0.00321364 0.0003"/>
+          <joint name="RR_hip" axis="0 1 0" range="-1.2 3.4" class="leg"/>
+          <geom type="capsule" fromto="0 0 0 0 0 -0.213" size="0.022" material="thigh" class="limb"/>
+          <geom type="cylinder" size="0.042 0.03" euler="1.5708 0 0" class="visual" material="motor"/>
+          <body name="RR_calf" pos="0 0 -0.213">
+            <inertial pos="0 0 -0.11715" mass="0.16" diaginertia="0.00060492 0.00060492 3e-05"/>
+            <joint name="RR_knee" axis="0 1 0" range="-2.7 -0.6" class="leg"/>
+            <geom type="capsule" fromto="0 0 0 0 0 -0.193" size="0.014" material="calf" class="limb"/>
+            <geom name="RR_foot" type="sphere" pos="0 0 -0.213" size="0.02" class="foot"/>
+            <site name="RR_foot_site" pos="0 0 -0.213" size="0.005"/>
+          </body>
+        </body>
+      </body>
+    </body>
+  </worldbody>
+  <actuator>
+    <motor name="FL_abd_motor" joint="FL_abd" ctrlrange="-33.5 33.5"/>
+    <motor name="FL_hip_motor" joint="FL_hip" ctrlrange="-33.5 33.5"/>
+    <motor name="FL_knee_motor" joint="FL_knee" ctrlrange="-33.5 33.5"/>
+    <motor name="FR_abd_motor" joint="FR_abd" ctrlrange="-33.5 33.5"/>
+    <motor name="FR_hip_motor" joint="FR_hip" ctrlrange="-33.5 33.5"/>
+    <motor name="FR_knee_motor" joint="FR_knee" ctrlrange="-33.5 33.5"/>
+    <motor name="RL_abd_motor" joint="RL_abd" ctrlrange="-33.5 33.5"/>
+    <motor name="RL_hip_motor" joint="RL_hip" ctrlrange="-33.5 33.5"/>
+    <motor name="RL_knee_motor" joint="RL_knee" ctrlrange="-33.5 33.5"/>
+    <motor name="RR_abd_motor" joint="RR_abd" ctrlrange="-33.5 33.5"/>
+    <motor name="RR_hip_motor" joint="RR_hip" ctrlrange="-33.5 33.5"/>
+    <motor name="RR_knee_motor" joint="RR_knee" ctrlrange="-33.5 33.5"/>
+  </actuator>
+  <sensor>
+    <framequat name="imu_quat" objtype="site" objname="imu"/>
+    <gyro name="imu_gyro" site="imu"/>
+    <accelerometer name="imu_acc" site="imu"/>
+  </sensor>
+</mujoco>

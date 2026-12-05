@@ -1,0 +1,137 @@
+<mujoco model="QL-12">
+  <compiler angle="radian" autolimits="true"/>
+  <option timestep="0.002" integrator="implicitfast" cone="pyramidal"/>
+  <visual>
+    <global offwidth="1280" offheight="720"/>
+    <quality shadowsize="4096"/>
+    <headlight ambient="0.35 0.35 0.35" diffuse="0.6 0.6 0.6" specular="0.1 0.1 0.1"/>
+  </visual>
+  <asset>
+    <texture type="skybox" builtin="gradient" rgb1="0.55 0.7 0.9" rgb2="0.1 0.15 0.25" width="512" height="512"/>
+    <texture name="grid" type="2d" builtin="checker" rgb1="0.82 0.84 0.86" rgb2="0.70 0.72 0.75" width="512" height="512" mark="edge" markrgb="0.6 0.62 0.65"/>
+    <material name="grid" texture="grid" texrepeat="8 8" reflectance="0.05"/>
+    <material name="trunk" rgba="0.95 0.45 0.10 1"/>
+    <material name="thigh" rgba="0.18 0.20 0.24 1"/>
+    <material name="calf" rgba="0.30 0.33 0.38 1"/>
+    <material name="motor" rgba="0.10 0.10 0.12 1"/>
+    <material name="foot" rgba="0.05 0.05 0.05 1"/>
+  </asset>
+  <default>
+    <joint damping="0.02" armature="0.00486"/>
+    <geom contype="1" conaffinity="0" friction="0.8 0.02 0.01"/>
+    <default class="leg"/>
+    <default class="visual"><geom contype="0" conaffinity="0" group="1" mass="0"/></default>
+    <default class="limb"><geom mass="0" contype="0" conaffinity="0"/></default>
+    <default class="foot"><geom mass="0" material="foot" condim="3" priority="1" friction="0.8 0.02 0.01"/></default>
+    <default class="terrain"><geom contype="1" conaffinity="1" condim="3"/></default>
+  </default>
+  <worldbody>
+    <light name="sun" pos="2 -2 4" dir="-0.4 0.4 -1" directional="true" diffuse="0.7 0.7 0.7" castshadow="true"/>
+    <camera name="overview" pos="2.3 -3.6 3.4" xyaxes="1 0 0 0 0.69 0.72"/>
+    <geom name="floor" type="plane" size="0 0 0.05" material="grid" class="terrain"/>
+    <geom name="obs0" type="box" pos="1.99723 0 0.0896597" size="1 1 0.05" euler="0 -0.139626 0" rgba="0.55 0.6 0.68 1" class="terrain"/>
+    <geom name="obs1" type="box" pos="3.73054 0 0.139173" size="0.75 1 0.139173" euler="0 0 0" rgba="0.55 0.6 0.68 1" class="terrain"/>
+    <body name="trunk" pos="0 0 0.3">
+      <camera name="track" mode="trackcom" pos="0.55 -1.05 0.45" xyaxes="0.89 0.45 0 -0.18 0.36 0.92"/>
+      <camera name="side" mode="trackcom" pos="0 -1.2 0.15" xyaxes="1 0 0 0 0.12 1"/>
+      <freejoint name="root"/>
+      <inertial pos="0 0 0" mass="5.2" diaginertia="0.0105733 0.0669067 0.0688133"/>
+      <geom name="trunk" type="box" size="0.19 0.06 0.05" material="trunk" mass="0"/>
+      <geom type="box" size="0.1045 0.0480 0.012" pos="0 0 0.0500" rgba="0.12 0.12 0.14 1" class="visual"/>
+      <geom type="box" size="0.015 0.0420 0.02" pos="0.1900 0 0.01" rgba="0.1 0.6 0.9 1" class="visual"/>
+      <site name="imu" pos="0 0 0" size="0.01"/>
+
+      <body name="FL_hip" pos="0.1881 0.04675 0">
+        <inertial pos="0 0.04 0" mass="0.55" diaginertia="0.00035 0.0005 0.00035"/>
+        <joint name="FL_abd" axis="1 0 0" range="-0.8 0.8" class="leg"/>
+        <geom type="cylinder" size="0.04 0.025" pos="0 0.0400 0" euler="1.5708 0 0" class="visual" material="motor"/>
+        <body name="FL_thigh" pos="0 0.08 0">
+          <inertial pos="0 0 -0.1065" mass="0.85" diaginertia="0.00321364 0.00321364 0.0003"/>
+          <joint name="FL_hip" axis="0 1 0" range="-1.2 3.4" class="leg"/>
+          <geom type="capsule" fromto="0 0 0 0 0 -0.213" size="0.022" material="thigh" class="limb"/>
+          <geom type="cylinder" size="0.042 0.03" euler="1.5708 0 0" class="visual" material="motor"/>
+          <body name="FL_calf" pos="0 0 -0.213">
+            <inertial pos="0 0 -0.11715" mass="0.16" diaginertia="0.00060492 0.00060492 3e-05"/>
+            <joint name="FL_knee" axis="0 1 0" range="-2.7 -0.6" class="leg"/>
+            <geom type="capsule" fromto="0 0 0 0 0 -0.193" size="0.014" material="calf" class="limb"/>
+            <geom name="FL_foot" type="sphere" pos="0 0 -0.213" size="0.02" class="foot"/>
+            <site name="FL_foot_site" pos="0 0 -0.213" size="0.005"/>
+          </body>
+        </body>
+      </body>
+      <body name="FR_hip" pos="0.1881 -0.04675 0">
+        <inertial pos="0 -0.04 0" mass="0.55" diaginertia="0.00035 0.0005 0.00035"/>
+        <joint name="FR_abd" axis="1 0 0" range="-0.8 0.8" class="leg"/>
+        <geom type="cylinder" size="0.04 0.025" pos="0 -0.0400 0" euler="1.5708 0 0" class="visual" material="motor"/>
+        <body name="FR_thigh" pos="0 -0.08 0">
+          <inertial pos="0 0 -0.1065" mass="0.85" diaginertia="0.00321364 0.00321364 0.0003"/>
+          <joint name="FR_hip" axis="0 1 0" range="-1.2 3.4" class="leg"/>
+          <geom type="capsule" fromto="0 0 0 0 0 -0.213" size="0.022" material="thigh" class="limb"/>
+          <geom type="cylinder" size="0.042 0.03" euler="1.5708 0 0" class="visual" material="motor"/>
+          <body name="FR_calf" pos="0 0 -0.213">
+            <inertial pos="0 0 -0.11715" mass="0.16" diaginertia="0.00060492 0.00060492 3e-05"/>
+            <joint name="FR_knee" axis="0 1 0" range="-2.7 -0.6" class="leg"/>
+            <geom type="capsule" fromto="0 0 0 0 0 -0.193" size="0.014" material="calf" class="limb"/>
+            <geom name="FR_foot" type="sphere" pos="0 0 -0.213" size="0.02" class="foot"/>
+            <site name="FR_foot_site" pos="0 0 -0.213" size="0.005"/>
+          </body>
+        </body>
+      </body>
+      <body name="RL_hip" pos="-0.1881 0.04675 0">
+        <inertial pos="0 0.04 0" mass="0.55" diaginertia="0.00035 0.0005 0.00035"/>
+        <joint name="RL_abd" axis="1 0 0" range="-0.8 0.8" class="leg"/>
+        <geom type="cylinder" size="0.04 0.025" pos="0 0.0400 0" euler="1.5708 0 0" class="visual" material="motor"/>
+        <body name="RL_thigh" pos="0 0.08 0">
+          <inertial pos="0 0 -0.1065" mass="0.85" diaginertia="0.00321364 0.00321364 0.0003"/>
+          <joint name="RL_hip" axis="0 1 0" range="-1.2 3.4" class="leg"/>
+          <geom type="capsule" fromto="0 0 0 0 0 -0.213" size="0.022" material="thigh" class="limb"/>
+          <geom type="cylinder" size="0.042 0.03" euler="1.5708 0 0" class="visual" material="motor"/>
+          <body name="RL_calf" pos="0 0 -0.213">
+            <inertial pos="0 0 -0.11715" mass="0.16" diaginertia="0.00060492 0.00060492 3e-05"/>
+            <joint name="RL_knee" axis="0 1 0" range="-2.7 -0.6" class="leg"/>
+            <geom type="capsule" fromto="0 0 0 0 0 -0.193" size="0.014" material="calf" class="limb"/>
+            <geom name="RL_foot" type="sphere" pos="0 0 -0.213" size="0.02" class="foot"/>
+            <site name="RL_foot_site" pos="0 0 -0.213" size="0.005"/>
+          </body>
+        </body>
+      </body>
+      <body name="RR_hip" pos="-0.1881 -0.04675 0">
+        <inertial pos="0 -0.04 0" mass="0.55" diaginertia="0.00035 0.0005 0.00035"/>
+        <joint name="RR_abd" axis="1 0 0" range="-0.8 0.8" class="leg"/>
+        <geom type="cylinder" size="0.04 0.025" pos="0 -0.0400 0" euler="1.5708 0 0" class="visual" material="motor"/>
+        <body name="RR_thigh" pos="0 -0.08 0">
+          <inertial pos="0 0 -0.1065" mass="0.85" diaginertia="0.00321364 0.00321364 0.0003"/>
+          <joint name="RR_hip" axis="0 1 0" range="-1.2 3.4" class="leg"/>
+          <geom type="capsule" fromto="0 0 0 0 0 -0.213" size="0.022" material="thigh" class="limb"/>
+          <geom type="cylinder" size="0.042 0.03" euler="1.5708 0 0" class="visual" material="motor"/>
+          <body name="RR_calf" pos="0 0 -0.213">
+            <inertial pos="0 0 -0.11715" mass="0.16" diaginertia="0.00060492 0.00060492 3e-05"/>
+            <joint name="RR_knee" axis="0 1 0" range="-2.7 -0.6" class="leg"/>
+            <geom type="capsule" fromto="0 0 0 0 0 -0.193" size="0.014" material="calf" class="limb"/>
+            <geom name="RR_foot" type="sphere" pos="0 0 -0.213" size="0.02" class="foot"/>
+            <site name="RR_foot_site" pos="0 0 -0.213" size="0.005"/>
+          </body>
+        </body>
+      </body>
+    </body>
+  </worldbody>
+  <actuator>
+    <motor name="FL_abd_motor" joint="FL_abd" ctrlrange="-33.5 33.5"/>
+    <motor name="FL_hip_motor" joint="FL_hip" ctrlrange="-33.5 33.5"/>
+    <motor name="FL_knee_motor" joint="FL_knee" ctrlrange="-33.5 33.5"/>
+    <motor name="FR_abd_motor" joint="FR_abd" ctrlrange="-33.5 33.5"/>
+    <motor name="FR_hip_motor" joint="FR_hip" ctrlrange="-33.5 33.5"/>
+    <motor name="FR_knee_motor" joint="FR_knee" ctrlrange="-33.5 33.5"/>
+    <motor name="RL_abd_motor" joint="RL_abd" ctrlrange="-33.5 33.5"/>
+    <motor name="RL_hip_motor" joint="RL_hip" ctrlrange="-33.5 33.5"/>
+    <motor name="RL_knee_motor" joint="RL_knee" ctrlrange="-33.5 33.5"/>
+    <motor name="RR_abd_motor" joint="RR_abd" ctrlrange="-33.5 33.5"/>
+    <motor name="RR_hip_motor" joint="RR_hip" ctrlrange="-33.5 33.5"/>
+    <motor name="RR_knee_motor" joint="RR_knee" ctrlrange="-33.5 33.5"/>
+  </actuator>
+  <sensor>
+    <framequat name="imu_quat" objtype="site" objname="imu"/>
+    <gyro name="imu_gyro" site="imu"/>
+    <accelerometer name="imu_acc" site="imu"/>
+  </sensor>
+</mujoco>

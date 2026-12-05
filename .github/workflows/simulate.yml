@@ -1,0 +1,63 @@
+name: Simulate & render
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: simulate-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  simulate:
+    name: Run all scenarios headless, render videos and plots
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    env:
+      MPLBACKEND: Agg
+      MUJOCO_GL: egl
+      PYOPENGL_PLATFORM: egl
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+          cache: pip
+      - name: OpenGL for offscreen MuJoCo rendering (Mesa EGL, software)
+        run: sudo apt-get update -q && sudo apt-get install -y -q libegl1 libgl1 libgles2 libglvnd0 libegl-mesa0 libgl1-mesa-dri
+      - run: pip install -e .
+      - name: Check offscreen rendering
+        run: |
+          python - <<'PY'
+          import mujoco
+          m = mujoco.MjModel.from_xml_string('<mujoco><worldbody><geom type="sphere" size=".1"/></worldbody></mujoco>')
+          r = mujoco.Renderer(m, 64, 64); d = mujoco.MjData(m); r.update_scene(d); print("EGL render OK", r.render().shape)
+          PY
+      - name: Run all scenarios
+        run: quadlab all --out artifacts
+      - name: Summary
+        run: |
+          python - <<'PY' >> "$GITHUB_STEP_SUMMARY"
+          import json
+          s = json.load(open("artifacts/results.json"))
+          print("| scenario | stayed up | distance [m] | vel. RMSE [m/s] | est. vel. RMSE [m/s] | peak torque [N m] |")
+          print("|---|---|---|---|---|---|")
+          for r in s["scenarios"]:
+              v = r.get("vel_rmse"); v = f"{v:.3f}" if v is not None else "-"
+              print(f"| {r['name']} | {'yes' if not r['fallen'] else 'NO'} | {r['distance']:.2f} | {v} | {r['est_vel_rmse']:.3f} | {r['peak_torque']:.1f} |")
+          print(f"\nRender backend: {set(m.get('backend') for m in s['media'].values())}")
+          PY
+      - uses: actions/upload-artifact@v7
+        with:
+          name: simulation-videos
+          path: artifacts/media/
+      - uses: actions/upload-artifact@v7
+        with:
+          name: simulation-plots-and-data
+          path: |
+            artifacts/plots/
+            artifacts/data/
+            artifacts/results.json
+            artifacts/calc.json
+            artifacts/calculations.md
