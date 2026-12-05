@@ -60,6 +60,11 @@
   "verdict": "ok"
  },
  {
+  "url": "https://mjbots.com/products/xt90s-f",
+  "status": 200,
+  "verdict": "ok"
+ },
+ {
   "url": "https://www.adafruit.com/product/372",
   "status": 200,
   "verdict": "ok"
