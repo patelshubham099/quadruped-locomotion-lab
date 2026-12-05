@@ -118,7 +118,8 @@ def save_mp4(frames: list[np.ndarray], path: Path, fps: float) -> Path | None:
             codec="libx264",
             quality=7,
             macro_block_size=8,
-            ffmpeg_params=["-pix_fmt", "yuv420p", "-movflags", "+faststart"],
+            pixelformat="yuv420p",
+            ffmpeg_params=["-movflags", "+faststart"],
         ) as w:
             for f in frames:
                 w.append_data(f)  # type: ignore[attr-defined]
