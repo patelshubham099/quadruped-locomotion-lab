@@ -102,7 +102,7 @@ All 11 scenarios run end to end with **no falls**, regenerated on every push by 
 | Navigation | A\* through an obstacle course | goal reached at 12.3 s, final error 0.12 m |
 | Gait tour | stand → walk → trot → turn → pace → stand | 4.2 m, peak joint torque 32.6 N·m (inside the 33.5 N·m limit) |
 
-The whole suite (≈ 136 s of simulated time) runs in about 55 s on a laptop-class CPU.
+The whole suite (≈ 115 s of simulated time) runs in about 55 s of wall time on an 8-vCPU cloud VM (single-threaded) (≈ 2× real time).
 
 <p align="center"><img src="docs/images/trot_velocity.png" width="48%"/> <img src="docs/images/trot_gait.png" width="48%"/></p>
 <p align="center"><img src="docs/images/tour_estimator.png" width="48%"/> <img src="docs/images/navigate_map.png" width="48%"/></p>
@@ -134,7 +134,7 @@ Examples live in [`examples/`](examples) (leg kinematics, trot + plots, custom p
 
 ## CI / CD
 
-- **CI** — ruff, mypy-friendly type hints, pytest on Python 3.10 / 3.11 / 3.12, and every example script.
+- **CI** — ruff (lint + format), mypy, pytest on Python 3.10 / 3.11 / 3.12, and every example script.
 - **Simulate & render** — runs all scenarios in headless MuJoCo and uploads plots, MP4s, GIF and `results.json`.
 - **Pages** — re-simulates and deploys the three.js dashboard to GitHub Pages.
 
