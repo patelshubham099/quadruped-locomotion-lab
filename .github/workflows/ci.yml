@@ -78,6 +78,11 @@ jobs:
           done
       - name: Regenerate the calculation report
         run: quadlab calc --write artifacts/calculations.md
+      - name: Rebuild the hardware design (numbers, BOM, harness, diagrams)
+        run: |
+          sudo apt-get install -y -q graphviz
+          pip install -e ".[hw]"
+          quadlab hardware --out artifacts/hardware
       - uses: actions/upload-artifact@v7
         with:
           name: calculations

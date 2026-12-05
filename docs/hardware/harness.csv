@@ -14,4 +14,4 @@ W12,E-stop NC contact,mjpower-ss PH-4 pins 3 (SWG) / 4 (SWP),switch loop (closed
 W13,E-stop NO contact,Pi GPIO (via pi3hat header) + GND,software stop input,24,Dupont 2.54 / screw terminal,0.4,1
 W14,Foot FSR (FlexiForce A201),knee moteus AUX1 (ADC + 3.3 V divider),foot contact analog,26,Molex Pico-SPOX 6 (ENC/AUX1),0.35,4
 W15,NTC on stator,moteus thermistor input,motor temperature,28,moteus TEMP pads,0.08,12
-W16,Motor phases A/B/C,moteus phase pads,3-phase motor,18,soldered,0.08,36
+W16,Motor phases A/B/C,moteus phase pads,3-phase motor,16,soldered,0.08,36

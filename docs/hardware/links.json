@@ -100,6 +100,11 @@
   "verdict": "ok"
  },
  {
+  "url": "https://www.helidirect.com/products/toolkitrc-adp200-200w-power-supply-w-xt60-output",
+  "status": 200,
+  "verdict": "ok"
+ },
+ {
   "url": "https://www.littelfuse.com/products/fuses-overcurrent-protection/fuses/automotive-fuses/blade-fuses-shunt/maxi/999/0999040-zxn",
   "status": 403,
   "verdict": "bot-blocked"
@@ -126,7 +131,7 @@
  },
  {
   "url": "https://www.toolkitrc.com/product/m8p/",
-  "status": "error: TimeoutError",
-  "verdict": "timeout"
+  "status": 200,
+  "verdict": "ok"
  }
 ]

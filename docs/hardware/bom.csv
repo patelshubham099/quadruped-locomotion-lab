@@ -18,7 +18,8 @@ Power,"OptiFuse LPX-01 MAXI in-line holder (125 V DC, 8 AWG leads, up to 50 A)",
 Power,"Emergency stop, 22 mm latching mushroom, 1NO + 1NC",1,8.4,8.4,782,Harfington,https://www.harfington.com/products/p-1014520,approx. list price 2026-12-05,"NC -> mjpower-ss switch loop, NO -> Pi GPIO"
 Power,Pololu D36V50F5 5 V 5.5 A step-down (aux 5 V rail),1,44.95,44.95,4183,Pololu,https://www.pololu.com/product/4091,approx. list price 2026-12-05,
 Power,Pololu D36V50F12 12 V 4.5 A step-down (aux 12 V rail),1,44.95,44.95,4183,Pololu,https://www.pololu.com/product/4095,approx. list price 2026-12-05,
-Power,Amass XT90H-M (battery-side plug),2,2.5,5.0,465,mjbots,https://mjbots.com/products/xt90h-m,approx. list price 2026-12-05,
+Power,"Amass XT90H-M (battery-side plug, one per pack)",2,2.5,5.0,465,mjbots,https://mjbots.com/products/xt90h-m,approx. list price 2026-12-05,
+Power,Amass XT90S-F anti-spark (robot-side battery disconnect; the 2nd comes with mjpower-ss),1,4.0,4.0,372,mjbots,https://mjbots.com/products/xt90s-f,approx. list price 2026-12-05,
 Power,Amass XT30U-F (spare/branch cables),10,1.5,15.0,1396,mjbots,https://mjbots.com/products/xt30u-f,approx. list price 2026-12-05,
 Power,Amass XT30U-M (spare/branch cables),10,1.5,15.0,1396,mjbots,https://mjbots.com/products/xt30u-m,approx. list price 2026-12-05,
 Power,JST PHR-4 housing (e-stop -> mjpower-ss switch),2,1.0,2.0,186,mjbots,https://mjbots.com/products/phr-4,approx. list price 2026-12-05,
@@ -31,4 +32,4 @@ Power,"ToolkitRC ADP200 AC-DC supply for the charger (19.5 V, 10.3 A, 200 W)",1,
 Power,"Consumables: 18-28 AWG hook-up wire, heat-shrink, solder, cable ties",1,20.0,20.0,1861,any,,estimate,estimate
 Structure,Trunk frame: carbon-fibre plates + 6061 standoffs/brackets,1,150.0,150.0,13960,fabricated,,estimate,estimate
 Structure,"Thigh/calf tubes, feet (TPU), fasteners",1,60.0,60.0,5584,fabricated,,estimate,estimate
-TOTAL,,,,5517.11,513467,,,USD->INR 93.0681 (https://open.er-api.com/v6/latest/USD 2026-12-05),prices approximate
+TOTAL,,,,5521.11,513839,,,USD->INR 93.0681 (https://open.er-api.com/v6/latest/USD 2026-12-05),prices approximate

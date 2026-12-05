@@ -548,7 +548,15 @@ def bom_items() -> list[BomItem]:
             "Pololu",
             "https://www.pololu.com/product/4095",
         ),
-        i("Power", "Amass XT90H-M (battery-side plug)", 2, 2.50, "mjbots", CONNECTORS["XT90H"]["source"]),
+        i("Power", "Amass XT90H-M (battery-side plug, one per pack)", 2, 2.50, "mjbots", CONNECTORS["XT90H"]["source"]),
+        i(
+            "Power",
+            "Amass XT90S-F anti-spark (robot-side battery disconnect; the 2nd comes with mjpower-ss)",
+            1,
+            4.00,
+            "mjbots",
+            CONNECTORS["XT90-S"]["source"],
+        ),
         i("Power", "Amass XT30U-F (spare/branch cables)", 10, 1.50, "mjbots", "https://mjbots.com/products/xt30u-f"),
         i("Power", "Amass XT30U-M (spare/branch cables)", 10, 1.50, "mjbots", "https://mjbots.com/products/xt30u-m"),
         i(

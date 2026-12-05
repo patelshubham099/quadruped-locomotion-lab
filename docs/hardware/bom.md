@@ -23,7 +23,8 @@ Prices are **approximate**, read from the vendor pages on 2026-12-05 (USD list p
 | Power | Emergency stop, 22 mm latching mushroom, 1NO + 1NC | 1 | 8.40 | 8.40 | 782 | approx. list price 2026-12-05 | [Harfington](https://www.harfington.com/products/p-1014520) |
 | Power | Pololu D36V50F5 5 V 5.5 A step-down (aux 5 V rail) | 1 | 44.95 | 44.95 | 4,183 | approx. list price 2026-12-05 | [Pololu](https://www.pololu.com/product/4091) |
 | Power | Pololu D36V50F12 12 V 4.5 A step-down (aux 12 V rail) | 1 | 44.95 | 44.95 | 4,183 | approx. list price 2026-12-05 | [Pololu](https://www.pololu.com/product/4095) |
-| Power | Amass XT90H-M (battery-side plug) | 2 | 2.50 | 5.00 | 465 | approx. list price 2026-12-05 | [mjbots](https://mjbots.com/products/xt90h-m) |
+| Power | Amass XT90H-M (battery-side plug, one per pack) | 2 | 2.50 | 5.00 | 465 | approx. list price 2026-12-05 | [mjbots](https://mjbots.com/products/xt90h-m) |
+| Power | Amass XT90S-F anti-spark (robot-side battery disconnect; the 2nd comes with mjpower-ss) | 1 | 4.00 | 4.00 | 372 | approx. list price 2026-12-05 | [mjbots](https://mjbots.com/products/xt90s-f) |
 | Power | Amass XT30U-F (spare/branch cables) | 10 | 1.50 | 15.00 | 1,396 | approx. list price 2026-12-05 | [mjbots](https://mjbots.com/products/xt30u-f) |
 | Power | Amass XT30U-M (spare/branch cables) | 10 | 1.50 | 15.00 | 1,396 | approx. list price 2026-12-05 | [mjbots](https://mjbots.com/products/xt30u-m) |
 | Power | JST PHR-4 housing (e-stop -> mjpower-ss switch) | 2 | 1.00 | 2.00 | 186 | approx. list price 2026-12-05 | [mjbots](https://mjbots.com/products/phr-4) |
@@ -36,14 +37,14 @@ Prices are **approximate**, read from the vendor pages on 2026-12-05 (USD list p
 | Power | Consumables: 18-28 AWG hook-up wire, heat-shrink, solder, cable ties | 1 | 20.00 | 20.00 | 1,861 | estimate | any |
 | Structure | Trunk frame: carbon-fibre plates + 6061 standoffs/brackets | 1 | 150.00 | 150.00 | 13,960 | estimate | fabricated |
 | Structure | Thigh/calf tubes, feet (TPU), fasteners | 1 | 60.00 | 60.00 | 5,584 | estimate | fabricated |
-| **Total** | | | | **5,517.11** | **513,467** | | |
+| **Total** | | | | **5,521.11** | **513,839** | | |
 
 | Group | USD |
 |---|---:|
 | Actuators | 4,245.12 |
 | Compute & sensing | 399.80 |
 | CAN-FD wiring | 68.00 |
-| Power | 594.19 |
+| Power | 598.19 |
 | Structure | 210.00 |
 
 Of the total, $1,270.00 is estimated (no list price).

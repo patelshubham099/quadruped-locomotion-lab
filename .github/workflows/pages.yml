@@ -28,8 +28,8 @@ jobs:
         with:
           python-version: "3.12"
           cache: pip
-      - run: sudo apt-get update -q && sudo apt-get install -y -q libegl1 libgl1 libgles2 libglvnd0 libegl-mesa0 libgl1-mesa-dri
-      - run: pip install -e .
+      - run: sudo apt-get update -q && sudo apt-get install -y -q libegl1 libgl1 libgles2 libglvnd0 libegl-mesa0 libgl1-mesa-dri graphviz
+      - run: pip install -e ".[hw]"
       - name: Build the dashboard from fresh simulations
         run: quadlab build-site --out public
       - name: Browser smoke test (headless Chrome clicks Play on every scenario)
