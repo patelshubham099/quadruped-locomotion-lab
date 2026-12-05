@@ -423,6 +423,56 @@ function renderCalc(calc) {
   }).join("");
 }
 
+function htmlTable(cols, rows) {
+  const esc = (v) => String(v).replace(/[&<>]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" })[c]);
+  const head = `<tr>${cols.map((c) => `<th>${c[1]}</th>`).join("")}</tr>`;
+  const body = rows.map((r) => `<tr>${cols.map(([k, , f]) => {
+    const v = r[k];
+    if (typeof f === "function") return f(v, r);
+    if (v === true) return "<td>yes</td>";
+    if (v === false) return '<td class="bad">no</td>';
+    if (typeof v === "number") return `<td class="num">${f !== undefined ? v.toFixed(f) : Number(v.toPrecision(4))}</td>`;
+    return `<td>${v === null || v === undefined ? "-" : esc(v)}</td>`;
+  }).join("")}</tr>`).join("");
+  return `<div class="tbl"><table>${head}${body}</table></div>`;
+}
+
+function renderHardware(hw) {
+  const a = hw.actuator, p = hw.power, t = hw.bom_totals;
+  const card = (v, l) => `<div class="metric"><b>${v}</b><span>${l}</span></div>`;
+  $("hw-key").innerHTML = [
+    card("RO80 KV105 + 9:1", "actuator: CubeMars frameless motor, 2-stage planetary, moteus r4.11"),
+    card(`${a.peak_torque.toFixed(1)} Nm`, `joint peak (${a.phase_current_for_sim_peak.toFixed(0)} A phase for 33.5 Nm)`),
+    card(`${a.no_load_speed_min.toFixed(1)} rad/s`, "joint no-load speed at the 24 V empty pack"),
+    card("8S 5000 mAh", "HRB LiPo, 148 Wh, 24.0-33.6 V"),
+    card(`${p.runtime_mission_min.toFixed(0)} min`, `runtime at ${p.p_mission_avg.toFixed(0)} W mission average`),
+    card(`${p.i_bus_peak.toFixed(0)} A`, `peak battery current (${p.p_peak.toFixed(0)} W at 24 V)`),
+    card(`${(100 * hw.can.load_1khz).toFixed(0)} %`, "CAN-FD load per leg bus at 1 kHz"),
+    card(`$${Math.round(t.usd).toLocaleString("en-US")}`, `BOM total = INR ${Math.round(t.inr).toLocaleString("en-IN")} (${t.fx_date})`),
+  ].join("");
+  const sims = Object.entries(hw.hw_sim ? hw.hw_sim.metrics : {}).map(([k, v]) => ({ scenario: k, ...v }));
+  const bomRows = hw.bom.map((r) => ({ ...r, link: r.url }));
+  $("hw-tables").innerHTML =
+    "<h3>Integrated actuator vs DIY (8S bus)</h3>" +
+    htmlTable([["option", "Option"], ["price_usd", "USD/joint", 0], ["mass_kg", "kg", 3], ["peak_torque", "Peak Nm", 1],
+      ["no_load_speed_8s", "No-load rad/s", 1], ["reflected_inertia", "Refl. inertia kg m²", 4], ["meets_torque", "Torque ok"], ["meets_speed", "Speed ok"]], hw.trade) +
+    "<h3>Closed-loop check: every scenario re-run with the real motor inertia, torque-speed limit at 24 V and retuned swing gains</h3>" +
+    htmlTable([["scenario", "Scenario"], ["fallen", "Fell", (v) => `<td${v ? ' class="bad"' : ""}>${v ? "yes" : "no"}</td>`], ["distance", "Distance m", 2],
+      ["peak_torque", "Peak Nm", 1], ["peak_joint_speed", "Peak rad/s", 1]], sims) +
+    "<h3>Power budget from the simulation logs</h3>" +
+    htmlTable([["scenario", "Scenario"], ["p_avg", "Avg W", 0], ["p_peak", "Peak W", 0], ["i_bus_peak_min_v", "Peak A at 24 V", 1],
+      ["i_leg_peak_min_v", "Leg peak A", 1], ["i_phase_peak", "Phase peak A", 1], ["peak_regen_w", "Regen peak W", 0], ["runtime_min", "Runtime min", 0]], hw.power_rows || []) +
+    "<h3>Wire sizing (2 % drop at peak, ampacity ≥ 1.25 × continuous)</h3>" +
+    htmlTable([["segment", "Segment"], ["length_m", "m", 2], ["i_cont", "Cont. A", 1], ["i_peak", "Peak A", 1], ["awg", "AWG", 0], ["drop_pct", "Drop %", 2]], Object.values(hw.wires)) +
+    "<h3>CAN-FD bus load (24-byte command + reply per servo per cycle)</h3>" +
+    htmlTable([["buses", "Buses", 0], ["servos_per_bus", "Servos/bus", 0], ["rate_hz", "Hz", 0], ["load", "Load", (v) => `<td class="num">${(100 * v).toFixed(1)} %</td>`], ["ok", "≤ 70 %"]], hw.can_table) +
+    `<h3>Bill of materials (approximate prices, ${t.fx_date}; INR at ${t.usd_inr.toFixed(2)}/USD)</h3>` +
+    htmlTable([["group", "Group"], ["part", "Part"], ["qty", "Qty", 0], ["unit_usd", "Unit USD", 2], ["total_usd", "Total USD", 2],
+      ["link", "Vendor", (v, r) => `<td>${v ? `<a href="${v}" target="_blank" rel="noopener">${r.vendor}</a>` : r.vendor}</td>`], ["price_basis", "Basis"]], bomRows) +
+    `<p class="note">Total $${t.usd.toFixed(2)} = INR ${Math.round(t.inr).toLocaleString("en-IN")}; $${t.estimated_usd.toFixed(0)} of it is estimated (custom-machined parts).
+     Download: <a href="hardware/bom.csv">bom.csv</a> &middot; <a href="hardware/harness.csv">harness.csv</a> &middot; <a href="hardware/hardware.json">hardware.json</a></p>`;
+}
+
 function renderGallery() {
   const imgs = ["tour_velocity", "trot_velocity", "trot_gait", "estimator_estimator", "walk_support", "push_attitude", "navigate_map", "torque_speed", "calc_trot_cycle", "slope_attitude", "turn_velocity", "trot_torques"];
   $("gallery").innerHTML = imgs.map((n) => `<a href="plots/${n}.png" target="_blank"><img loading="lazy" src="plots/${n}.png" alt="${n}" onerror="this.parentElement.remove()"></a>`).join("");
@@ -448,6 +498,7 @@ async function init() {
   window.addEventListener("keydown", (e) => { if (e.code === "Space" && e.target === document.body) { e.preventDefault(); $("play").click(); } });
   renderGallery();
   getJSON("calc.json").then(renderCalc).catch(() => {});
+  getJSON("hardware/hardware.json").then(renderHardware).catch((e) => { $("hw-tables").textContent = "Hardware data not built."; console.warn(e); });
   await loadScenario(sel.value);
 }
 

@@ -1,0 +1,132 @@
+[
+ {
+  "url": "https://hrb-power.com/products/hrb-8s-5000mah-100c-lipo-battery",
+  "status": 200,
+  "verdict": "ok"
+ },
+ {
+  "url": "https://mjbots.com/products/jst-ph-terminal",
+  "status": 200,
+  "verdict": "ok"
+ },
+ {
+  "url": "https://mjbots.com/products/jst-ph3-cable",
+  "status": 200,
+  "verdict": "ok"
+ },
+ {
+  "url": "https://mjbots.com/products/jst-ph3-can-fd-terminator",
+  "status": 200,
+  "verdict": "ok"
+ },
+ {
+  "url": "https://mjbots.com/products/mjbots-pi3hat-r4-5",
+  "status": 200,
+  "verdict": "ok"
+ },
+ {
+  "url": "https://mjbots.com/products/mjcanfd-usb-1x",
+  "status": 200,
+  "verdict": "ok"
+ },
+ {
+  "url": "https://mjbots.com/products/mjpower-ss",
+  "status": 200,
+  "verdict": "ok"
+ },
+ {
+  "url": "https://mjbots.com/products/moteus-r4-11",
+  "status": 200,
+  "verdict": "ok"
+ },
+ {
+  "url": "https://mjbots.com/products/phr-4",
+  "status": 200,
+  "verdict": "ok"
+ },
+ {
+  "url": "https://mjbots.com/products/xt30u-f",
+  "status": 200,
+  "verdict": "ok"
+ },
+ {
+  "url": "https://mjbots.com/products/xt30u-m",
+  "status": 200,
+  "verdict": "ok"
+ },
+ {
+  "url": "https://mjbots.com/products/xt90h-m",
+  "status": 200,
+  "verdict": "ok"
+ },
+ {
+  "url": "https://www.adafruit.com/product/372",
+  "status": 200,
+  "verdict": "ok"
+ },
+ {
+  "url": "https://www.adafruit.com/product/4296",
+  "status": 200,
+  "verdict": "ok"
+ },
+ {
+  "url": "https://www.atlantahobby.com/products/14-guage-silicone-wire-3-blk",
+  "status": 200,
+  "verdict": "ok"
+ },
+ {
+  "url": "https://www.atlantahobby.com/products/14-guage-silicone-wire-3-red",
+  "status": 200,
+  "verdict": "ok"
+ },
+ {
+  "url": "https://www.atlantahobby.com/products/silicone-wire-10-awg-3-ft-red-black",
+  "status": 200,
+  "verdict": "ok"
+ },
+ {
+  "url": "https://www.cubemars.com/product/ro80-kv105-lite-without-hall-frameless-torque-motor.html",
+  "status": 200,
+  "verdict": "ok"
+ },
+ {
+  "url": "https://www.eurobearing.de/en/shop/skf-61810-2rs1-kugellager-50x65x7-37917",
+  "status": 200,
+  "verdict": "ok"
+ },
+ {
+  "url": "https://www.harfington.com/products/p-1014520",
+  "status": 200,
+  "verdict": "ok"
+ },
+ {
+  "url": "https://www.littelfuse.com/products/fuses-overcurrent-protection/fuses/automotive-fuses/blade-fuses-shunt/maxi/999/0999040-zxn",
+  "status": 403,
+  "verdict": "bot-blocked"
+ },
+ {
+  "url": "https://www.optifuse.com/fuse-holders-blocks-and-accessories/automotive-blade-fuses-4/in-line-fuse-holder-5/35/",
+  "status": 200,
+  "verdict": "ok"
+ },
+ {
+  "url": "https://www.pololu.com/product/4091",
+  "status": 200,
+  "verdict": "ok"
+ },
+ {
+  "url": "https://www.pololu.com/product/4095",
+  "status": 200,
+  "verdict": "ok"
+ },
+ {
+  "url": "https://www.sparkfun.com/flexiforce-pressure-sensor-100lbs.html",
+  "status": 200,
+  "verdict": "ok"
+ },
+ {
+  "url": "https://www.toolkitrc.com/product/m8p/",
+  "status": "error: TimeoutError",
+  "verdict": "timeout"
+ }
+]

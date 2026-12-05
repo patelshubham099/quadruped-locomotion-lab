@@ -20,7 +20,9 @@ def _graph(name: str, rankdir: str = "LR") -> Any:
 
     g = graphviz.Digraph(name, format="svg")
     g.attr(rankdir=rankdir, bgcolor="white", fontname=FONT, fontsize="11", pad="0.3", nodesep="0.35", ranksep="0.55")
-    g.attr("node", shape="box", style="rounded,filled", fontname=FONT, fontsize="10", color="#33405e", fillcolor="#eef2f8")
+    g.attr(
+        "node", shape="box", style="rounded,filled", fontname=FONT, fontsize="10", color="#33405e", fillcolor="#eef2f8"
+    )
     g.attr("edge", fontname=FONT, fontsize="9", color="#33405e")
     return g
 
@@ -33,7 +35,13 @@ def system_block(out: Path) -> Path:
         c.node("fuse", "Fuse 40 A\nMAXI 58 V Slo-Blo", fillcolor="#fde9d9")
         c.node("xt90", "XT90-S\nanti-spark disconnect", fillcolor="#fde9d9")
         c.node("pss", "mjpower-ss\npre-charge + solid-state switch\n6x XT30 out", fillcolor="#fde9d9")
-        c.node("estop", "E-STOP\nlatching mushroom\nNC: switch loop  NO: GPIO", shape="octagon", fillcolor="#f8d0d0", color="#b3261e")
+        c.node(
+            "estop",
+            "E-STOP\nlatching mushroom\nNC: switch loop  NO: GPIO",
+            shape="octagon",
+            fillcolor="#f8d0d0",
+            color="#b3261e",
+        )
         c.node("dc5", "D36V50F5\n5 V aux", fillcolor="#fde9d9")
         c.node("dc12", "D36V50F12\n12 V aux", fillcolor="#fde9d9")
     with g.subgraph(name="cluster_compute") as c:
@@ -69,7 +77,11 @@ def power_distribution(out: Path, numbers: dict[str, Any]) -> Path:
     g = _graph("power_distribution")
     w = numbers["wires"]
     p = numbers["power"]
-    g.node("bat", f"HRB 8S LiPo\n24.0-33.6 V\npeak {p['i_bus_peak']:.0f} A, avg {p['i_bus_avg']:.1f} A", fillcolor="#fde9d9")
+    g.node(
+        "bat",
+        f"HRB 8S LiPo\n24.0-33.6 V\npeak {p['i_bus_peak']:.0f} A, avg {p['i_bus_avg']:.1f} A",
+        fillcolor="#fde9d9",
+    )
     g.node("fuse", "F1 40 A MAXI 58 V", fillcolor="#fde9d9")
     g.node("xt90", "XT90-S (45/90 A)", fillcolor="#fde9d9")
     g.node("pss", "mjpower-ss\n45 A cont / 80 A peak\nC_load <= 4000 uF", fillcolor="#fde9d9")
@@ -89,8 +101,12 @@ def power_distribution(out: Path, numbers: dict[str, Any]) -> Path:
     g.node("aux", "5 V + 12 V aux\nD36V50F5 / F12", fillcolor="#dbe8f7")
     g.edge("pss", "hat", label="XT30, 18 AWG", color="#d9822b")
     g.edge("pss", "aux", label="XT30, 18 AWG", color="#d9822b")
-    g.node("gnd", "Single-point ground:\nall returns meet at the mjpower-ss output (-)\nCAN GND = reference only, no second power path",
-           shape="note", fillcolor="#ffffff")
+    g.node(
+        "gnd",
+        "Single-point ground:\nall returns meet at the mjpower-ss output (-)\nCAN GND = reference only, no second power path",
+        shape="note",
+        fillcolor="#ffffff",
+    )
     return Path(g.render(filename="power_distribution", directory=str(out), cleanup=True))
 
 
@@ -107,10 +123,15 @@ def can_topology(out: Path, numbers: dict[str, Any]) -> Path:
             label = f"JC{k}  PH-3 30 cm" if prev == "hat" else "PH-3 30 cm"
             g.edge(prev, n, label=label, color="#2b6cb0", dir="both")
             prev = n
-        g.node(f"{leg}T", "120 ohm split\nterminator", shape="ellipse", fillcolor="#ffffff")
+        g.node(f"{leg}T", "120 ohm\nterminator (PH-3)", shape="ellipse", fillcolor="#ffffff")
         g.edge(prev, f"{leg}T", color="#2b6cb0")
-    g.node("info", f"1 Mbps arbitration / 5 Mbps data, 24-byte frames\nbus load at 1 kHz: {100 * can['load_1khz']:.0f} % "
-           f"per leg bus\n(all 12 on one bus would need {100 * can['load_1khz_single']:.0f} %)", shape="note", fillcolor="#ffffff")
+    g.node(
+        "info",
+        f"1 Mbps arbitration / 5 Mbps data, 24-byte frames\nbus load at 1 kHz: {100 * can['load_1khz']:.0f} % "
+        f"per leg bus\n(all 12 on one bus would need {100 * can['load_1khz_single']:.0f} %)",
+        shape="note",
+        fillcolor="#ffffff",
+    )
     return Path(g.render(filename="can_topology", directory=str(out), cleanup=True))
 
 
@@ -128,7 +149,13 @@ def power_entry_schematic(out: Path) -> Path:
     with schemdraw.Drawing(show=False) as d:
         d.config(fontsize=11, unit=2.5)
         # battery and ground rail
-        d.add(elm.Battery().at((0, bot)).up().toy(top).label("B1  8S LiPo\nHRB 5000 mAh\n24.0-33.6 V", loc="bottom", ofst=0.5))
+        d.add(
+            elm.Battery()
+            .at((0, bot))
+            .up()
+            .toy(top)
+            .label("B1  8S LiPo\nHRB 5000 mAh\n24.0-33.6 V", loc="bottom", ofst=0.5)
+        )
         d.add(elm.Line().at((0, bot)).right().tox(19))
         d.add(elm.Ground().at((0, bot)))
         d.add(elm.Line().at((0, top)).right().tox(0.8))
@@ -142,31 +169,51 @@ def power_entry_schematic(out: Path) -> Path:
         d.add(elm.Line().at((7.0, top)).right().tox(8.6))
         d.add(elm.Switch().right().tox(11.4).label("Q1 main MOSFETs", loc="top"))
         d.add(elm.Line().right().tox(12.4))
-        n_out = d.add(elm.Dot())
+        d.add(elm.Dot())
         d.add(elm.Line().at(n_in.center).up().toy(1.6))
         d.add(elm.Resistor().right().tox(9.6).label("R_pre", loc="top"))
         d.add(elm.Switch().right().tox(11.6).label("Q2", loc="top"))
         d.add(elm.Line().right().tox(12.4))
         d.add(elm.Line().down().toy(top))
-        for (x1, y1), (x2, y2) in (((7.7, -1.5), (12.3, -1.5)), ((12.3, -1.5), (12.3, -2.9)),
-                                   ((12.3, -2.9), (7.7, -2.9)), ((7.7, -2.9), (7.7, -1.5))):
+        for (x1, y1), (x2, y2) in (
+            ((7.7, -1.5), (12.3, -1.5)),
+            ((12.3, -1.5), (12.3, -2.9)),
+            ((12.3, -2.9), (7.7, -2.9)),
+            ((7.7, -2.9), (7.7, -1.5)),
+        ):
             d.add(elm.Line().at((x1, y1)).to((x2, y2)).color(grey))
         d.add(elm.Label().at((10, -2.2)).label("controller: pre-charge via Q2,\nthen close Q1").color(grey))
         d.add(elm.Line().at((9.6, -1.5)).up().toy(-0.25).linestyle(":").color(grey))
         d.add(elm.Line().at((11.0, -1.5)).up().toy(1.3).linestyle(":").color(grey))
         d.add(elm.Line().at((12.4, top)).right().tox(15.0))
         n_bus = d.add(elm.Dot().label("V_BUS", loc="top"))
-        d.add(elm.Capacitor(polar=True).at(n_bus.center).down().toy(bot).label("C_bus  (12x moteus\ninput caps, <= 4000 uF)", loc="bottom", ofst=0.3))
+        d.add(
+            elm.Capacitor(polar=True)
+            .at(n_bus.center)
+            .down()
+            .toy(bot)
+            .label("C_bus  (12x moteus\ninput caps, <= 4000 uF)", loc="bottom", ofst=0.3)
+        )
         d.add(elm.Line().at(n_bus.center).right().tox(19))
         d.add(elm.Rect(corner1=(19, 0.7), corner2=(23, bot - 0.7)).at((0, 0)))
-        d.add(elm.Label().at((21, -2.2)).label("6x XT30 out\n\nFL  FR  RL  RR\n(3 moteus each)\n\npi3hat (-> Pi 4)\n5 V / 12 V DC-DC"))
+        d.add(
+            elm.Label()
+            .at((21, -2.2))
+            .label("6x XT30 out\n\nFL  FR  RL  RR\n(3 moteus each)\n\npi3hat (-> Pi 4)\n5 V / 12 V DC-DC")
+        )
         # e-stop control loop: isolated from the power path, only goes to the switch input
         d.add(elm.Line().at((9.0, -2.9)).down().toy(-3.6).color(red))
         d.add(elm.Dot().color(red))
         d.add(elm.Label().at((7.9, -4.1)).label("SWP\n(PH-4 pin 4)").color(red))
         d.add(elm.Line().at((9.0, -3.6)).down().toy(-6.6).color(red))
         d.add(elm.Line().left().tox(5.6).color(red))
-        d.add(elm.Button(nc=True).left().tox(3.2).label("S1 E-STOP, NC contact\n(latching mushroom)", loc="bottom").color(red))
+        d.add(
+            elm.Button(nc=True)
+            .left()
+            .tox(3.2)
+            .label("S1 E-STOP, NC contact\n(latching mushroom)", loc="bottom")
+            .color(red)
+        )
         d.add(elm.Line().left().tox(2.4).color(red))
         d.add(elm.Line().up().toy(-5.9).color(red))
         d.add(elm.Line().right().tox(11.0).color(red))
@@ -174,10 +221,16 @@ def power_entry_schematic(out: Path) -> Path:
         d.add(elm.Dot().color(red))
         d.add(elm.Label().at((12.3, -4.1)).label("SWG\n(PH-4 pin 3)").color(red))
         d.add(elm.Line().at((11.0, -3.6)).up().toy(-2.9).color(red))
-        d.add(elm.Label().at((16.5, -6.6)).label(
-            "Loop closed = run.  Press = loop open -> Q1 off.\n"
-            "Onboard slide switch is IN PARALLEL with this loop:\nleave it OFF or the e-stop is bypassed.\n"
-            "S1 2nd contact (NO) -> Pi GPIO = software stop.").color(red))
+        d.add(
+            elm.Label()
+            .at((16.5, -6.6))
+            .label(
+                "Loop closed = run.  Press = loop open -> Q1 off.\n"
+                "Onboard slide switch is IN PARALLEL with this loop:\nleave it OFF or the e-stop is bypassed.\n"
+                "S1 2nd contact (NO) -> Pi GPIO = software stop."
+            )
+            .color(red)
+        )
     d.save(str(path))
     return path
 

@@ -8,6 +8,7 @@ or marked as an *assumption* in :mod:`quadlab.hardware`, never stored here as a 
 from __future__ import annotations
 
 from dataclasses import dataclass, field
+from typing import Any
 
 ACCESSED = "2026-12-05"
 USD_INR = 93.068061  # open.er-api.com, USD base, updated 2026-12-05 00:02 UTC
@@ -266,7 +267,7 @@ MOTEUS_R411 = DriverSpec(
     connectors="2x XT30PW-M (power daisy chain), 2x JST PH-3 (CAN daisy chain)",
 )
 
-PI3HAT = {
+PI3HAT: dict[str, Any] = {
     "name": "mjbots pi3hat r4.5",
     "source": "https://mjbots.com/products/mjbots-pi3hat-r4-5",
     "price_usd": 149.00,
@@ -279,7 +280,7 @@ PI3HAT = {
     "attitude reference only (no magnetometer, yaw drifts)",
 }
 
-MJPOWER_SS = {
+MJPOWER_SS: dict[str, Any] = {
     "name": "mjbots mjpower-ss",
     "source": "https://mjbots.com/products/mjpower-ss",
     "price_usd": 84.00,
@@ -321,7 +322,7 @@ SKF_61810 = BearingSpec(
     limiting_rpm=6000.0,
 )
 
-FUSE_40A = {
+FUSE_40A: dict[str, Any] = {
     "name": "Littelfuse 0999040.ZXN MAXI 58 V 40 A Slo-Blo",
     "source": "https://www.littelfuse.com/products/fuses-overcurrent-protection/fuses/automotive-fuses/blade-fuses-shunt/maxi/999/0999040-zxn",
     "rating_a": 40.0,
@@ -331,13 +332,13 @@ FUSE_40A = {
     "cold_resistance": 1.4e-3,
 }
 
-FUSE_HOLDER = {
+FUSE_HOLDER: dict[str, Any] = {
     "name": "OptiFuse LPX-01 MAXI in-line holder (125 V DC, 8 AWG leads, up to 50 A)",
     "source": "https://www.optifuse.com/fuse-holders-blocks-and-accessories/automotive-blade-fuses-4/in-line-fuse-holder-5/35/",
 }
 
 # Amass connector ratings as listed by mjbots (genuine Amass parts)
-CONNECTORS = {
+CONNECTORS: dict[str, Any] = {
     "XT30": {"cont": 15.0, "peak": 30.0, "source": "https://mjbots.com/products/xt30u-m"},
     "XT90-S": {"cont": 45.0, "peak": 90.0, "source": "https://mjbots.com/products/xt90s-f", "anti_spark": True},
     "XT90H": {"cont": 45.0, "peak": 90.0, "source": "https://mjbots.com/products/xt90h-m"},
@@ -385,53 +386,251 @@ def bom_items() -> list[BomItem]:
     return [
         # actuators (x12)
         i("Actuators", RO80_LITE.name, 12, RO80_LITE.price_usd, "CubeMars", RO80_LITE.source),
-        i("Actuators", "mjbots moteus r4.11 controller (10+ price)", 12, MOTEUS_R411.price_usd_qty10, "mjbots", MOTEUS_R411.source,
-          "includes XT30 mates, PH-3 housings, encoder magnet"),
-        i("Actuators", SKF_61810.name, 24, eur(SKF_61810.price_eur), "Eurobearing",
-          "https://www.eurobearing.de/en/shop/skf-61810-2rs1-kugellager-50x65x7-37917", f"EUR {SKF_61810.price_eur} each; 2 per actuator"),
-        i("Actuators", "10K 3950 NTC epoxy thermistor (motor winding temperature)", 12, 4.00, "Adafruit",
-          "https://www.adafruit.com/product/372", "Lite motor has no built-in sensor"),
-        i("Actuators", "Two-stage 3:1 x 3:1 planetary set, steel, m = 1.0 (sun 30 / planet 15 / ring 60)", 12, 45.00,
-          "fabricated", "", "hobbed/wire-EDM job-shop estimate", estimate=True),
-        i("Actuators", "Actuator housing + carrier, 6061-T6 CNC", 12, 40.00, "fabricated", "", "job-shop estimate", estimate=True),
+        i(
+            "Actuators",
+            "mjbots moteus r4.11 controller (10+ price)",
+            12,
+            MOTEUS_R411.price_usd_qty10,
+            "mjbots",
+            MOTEUS_R411.source,
+            "includes XT30 mates, PH-3 housings, encoder magnet",
+        ),
+        i(
+            "Actuators",
+            SKF_61810.name,
+            24,
+            eur(SKF_61810.price_eur),
+            "Eurobearing",
+            "https://www.eurobearing.de/en/shop/skf-61810-2rs1-kugellager-50x65x7-37917",
+            f"EUR {SKF_61810.price_eur} each; 2 per actuator",
+        ),
+        i(
+            "Actuators",
+            "10K 3950 NTC epoxy thermistor (motor winding temperature)",
+            12,
+            4.00,
+            "Adafruit",
+            "https://www.adafruit.com/product/372",
+            "Lite motor has no built-in sensor",
+        ),
+        i(
+            "Actuators",
+            "Two-stage 3:1 x 3:1 planetary set, steel, m = 1.0 (sun 30 / planet 15 / ring 60)",
+            12,
+            45.00,
+            "fabricated",
+            "",
+            "hobbed/wire-EDM job-shop estimate",
+            estimate=True,
+        ),
+        i(
+            "Actuators",
+            "Actuator housing + carrier, 6061-T6 CNC",
+            12,
+            40.00,
+            "fabricated",
+            "",
+            "job-shop estimate",
+            estimate=True,
+        ),
         # compute + sensing
-        i("Compute & sensing", "Raspberry Pi 4 Model B 4 GB", 1, 120.00, "Adafruit", "https://www.adafruit.com/product/4296",
-          "pi3hat is not compatible with Pi 5"),
-        i("Compute & sensing", "mjbots pi3hat r4.5 (5x CAN-FD + 1 kHz IMU/AHRS + 5 V for the Pi)", 1, PI3HAT["price_usd"], "mjbots",
-          PI3HAT["source"]),
-        i("Compute & sensing", "FlexiForce A201 100 lb force sensor (foot contact)", 4, 22.95, "SparkFun",
-          "https://www.sparkfun.com/flexiforce-pressure-sensor-100lbs.html"),
-        i("Compute & sensing", "mjcanfd-usb-1x (bench CAN-FD adapter for setup/calibration)", 1, 39.00, "mjbots",
-          "https://mjbots.com/products/mjcanfd-usb-1x"),
+        i(
+            "Compute & sensing",
+            "Raspberry Pi 4 Model B 4 GB",
+            1,
+            120.00,
+            "Adafruit",
+            "https://www.adafruit.com/product/4296",
+            "pi3hat is not compatible with Pi 5",
+        ),
+        i(
+            "Compute & sensing",
+            "mjbots pi3hat r4.5 (5x CAN-FD + 1 kHz IMU/AHRS + 5 V for the Pi)",
+            1,
+            PI3HAT["price_usd"],
+            "mjbots",
+            PI3HAT["source"],
+        ),
+        i(
+            "Compute & sensing",
+            "FlexiForce A201 100 lb force sensor (foot contact)",
+            4,
+            22.95,
+            "SparkFun",
+            "https://www.sparkfun.com/flexiforce-pressure-sensor-100lbs.html",
+        ),
+        i(
+            "Compute & sensing",
+            "mjcanfd-usb-1x (bench CAN-FD adapter for setup/calibration)",
+            1,
+            39.00,
+            "mjbots",
+            "https://mjbots.com/products/mjcanfd-usb-1x",
+        ),
         # CAN wiring
-        i("CAN-FD wiring", "JST PH-3 twisted CAN cable, 30 cm", 12, 4.00, "mjbots", "https://mjbots.com/products/jst-ph3-cable"),
-        i("CAN-FD wiring", "JST PH-3 CAN-FD split terminator (far end of each leg bus)", 4, 5.00, "mjbots",
-          "https://mjbots.com/products/jst-ph3-can-fd-terminator"),
+        i(
+            "CAN-FD wiring",
+            "JST PH-3 twisted CAN cable, 30 cm",
+            12,
+            4.00,
+            "mjbots",
+            "https://mjbots.com/products/jst-ph3-cable",
+        ),
+        i(
+            "CAN-FD wiring",
+            "JST PH-3 CAN-FD split terminator (far end of each leg bus)",
+            4,
+            5.00,
+            "mjbots",
+            "https://mjbots.com/products/jst-ph3-can-fd-terminator",
+        ),
         # power
-        i("Power", HRB_8S.name, 2, HRB_8S.price_usd, "HRB", HRB_8S.source, "one in the robot, one charging; order the XT90 plug option"),
-        i("Power", MJPOWER_SS["name"] + " (pre-charge + switch + 6x XT30 outputs)", 1, MJPOWER_SS["price_usd"], "mjbots",
-          MJPOWER_SS["source"], "includes 6 XT30U-M and 1 XT90S-F"),
-        i("Power", FUSE_40A["name"], 2, 4.00, "Littelfuse (distributor)", FUSE_40A["source"], "1 fitted + 1 spare", estimate=True),
-        i("Power", FUSE_HOLDER["name"], 1, 12.00, "OptiFuse", FUSE_HOLDER["source"], "no list price on page", estimate=True),
-        i("Power", "Emergency stop, 22 mm latching mushroom, 1NO + 1NC", 1, 8.40, "Harfington",
-          "https://www.harfington.com/products/p-1014520", "NC -> mjpower-ss switch loop, NO -> Pi GPIO"),
-        i("Power", "Pololu D36V50F5 5 V 5.5 A step-down (aux 5 V rail)", 1, 44.95, "Pololu", "https://www.pololu.com/product/4091"),
-        i("Power", "Pololu D36V50F12 12 V 4.5 A step-down (aux 12 V rail)", 1, 44.95, "Pololu", "https://www.pololu.com/product/4095"),
+        i(
+            "Power",
+            HRB_8S.name,
+            2,
+            HRB_8S.price_usd,
+            "HRB",
+            HRB_8S.source,
+            "one in the robot, one charging; order the XT90 plug option",
+        ),
+        i(
+            "Power",
+            MJPOWER_SS["name"] + " (pre-charge + switch + 6x XT30 outputs)",
+            1,
+            MJPOWER_SS["price_usd"],
+            "mjbots",
+            MJPOWER_SS["source"],
+            "includes 6 XT30U-M and 1 XT90S-F",
+        ),
+        i(
+            "Power",
+            FUSE_40A["name"],
+            2,
+            4.00,
+            "Littelfuse (distributor)",
+            FUSE_40A["source"],
+            "1 fitted + 1 spare",
+            estimate=True,
+        ),
+        i(
+            "Power",
+            FUSE_HOLDER["name"],
+            1,
+            12.00,
+            "OptiFuse",
+            FUSE_HOLDER["source"],
+            "no list price on page",
+            estimate=True,
+        ),
+        i(
+            "Power",
+            "Emergency stop, 22 mm latching mushroom, 1NO + 1NC",
+            1,
+            8.40,
+            "Harfington",
+            "https://www.harfington.com/products/p-1014520",
+            "NC -> mjpower-ss switch loop, NO -> Pi GPIO",
+        ),
+        i(
+            "Power",
+            "Pololu D36V50F5 5 V 5.5 A step-down (aux 5 V rail)",
+            1,
+            44.95,
+            "Pololu",
+            "https://www.pololu.com/product/4091",
+        ),
+        i(
+            "Power",
+            "Pololu D36V50F12 12 V 4.5 A step-down (aux 12 V rail)",
+            1,
+            44.95,
+            "Pololu",
+            "https://www.pololu.com/product/4095",
+        ),
         i("Power", "Amass XT90H-M (battery-side plug)", 2, 2.50, "mjbots", CONNECTORS["XT90H"]["source"]),
         i("Power", "Amass XT30U-F (spare/branch cables)", 10, 1.50, "mjbots", "https://mjbots.com/products/xt30u-f"),
         i("Power", "Amass XT30U-M (spare/branch cables)", 10, 1.50, "mjbots", "https://mjbots.com/products/xt30u-m"),
-        i("Power", "JST PHR-4 housing (e-stop -> mjpower-ss switch)", 2, 1.00, "mjbots", "https://mjbots.com/products/phr-4"),
+        i(
+            "Power",
+            "JST PHR-4 housing (e-stop -> mjpower-ss switch)",
+            2,
+            1.00,
+            "mjbots",
+            "https://mjbots.com/products/phr-4",
+        ),
         i("Power", "JST PH crimp terminal", 10, 0.50, "mjbots", "https://mjbots.com/products/jst-ph-terminal"),
-        i("Power", "10 AWG silicone wire, 3 ft red/black (main feed)", 1, 10.99, "Atlanta Hobby",
-          "https://www.atlantahobby.com/products/silicone-wire-10-awg-3-ft-red-black"),
-        i("Power", "14 AWG silicone wire, 3 ft red (leg branches)", 3, 4.99, "Atlanta Hobby",
-          "https://www.atlantahobby.com/products/14-guage-silicone-wire-3-red"),
-        i("Power", "14 AWG silicone wire, 3 ft black (leg branches)", 3, 4.99, "Atlanta Hobby",
-          "https://www.atlantahobby.com/products/14-guage-silicone-wire-3-blk"),
-        i("Power", "ToolkitRC M8P 1-8S 500 W DC balance charger", 1, 49.99, "ToolkitRC", "https://www.toolkitrc.com/product/m8p/",
-          "needs a 7-35 V DC supply"),
+        i(
+            "Power",
+            "10 AWG silicone wire, 3 ft red/black (main feed)",
+            1,
+            10.99,
+            "Atlanta Hobby",
+            "https://www.atlantahobby.com/products/silicone-wire-10-awg-3-ft-red-black",
+        ),
+        i(
+            "Power",
+            "14 AWG silicone wire, 3 ft red (leg branches)",
+            3,
+            4.99,
+            "Atlanta Hobby",
+            "https://www.atlantahobby.com/products/14-guage-silicone-wire-3-red",
+        ),
+        i(
+            "Power",
+            "14 AWG silicone wire, 3 ft black (leg branches)",
+            3,
+            4.99,
+            "Atlanta Hobby",
+            "https://www.atlantahobby.com/products/14-guage-silicone-wire-3-blk",
+        ),
+        i(
+            "Power",
+            "ToolkitRC M8P 1-8S 500 W DC balance charger",
+            1,
+            49.99,
+            "ToolkitRC",
+            "https://www.toolkitrc.com/product/m8p/",
+            "DC-input charger (7-35 V); vendor site timed out on 2026-12-05, price from its listing",
+        ),
+        i(
+            "Power",
+            "ToolkitRC ADP200 AC-DC supply for the charger (19.5 V, 10.3 A, 200 W)",
+            1,
+            44.99,
+            "HeliDirect",
+            "https://www.helidirect.com/products/toolkitrc-adp200-200w-power-supply-w-xt60-output",
+            "enough for a 1C (5 A, ~170 W) charge of the 8S pack",
+        ),
+        i(
+            "Power",
+            "Consumables: 18-28 AWG hook-up wire, heat-shrink, solder, cable ties",
+            1,
+            20.00,
+            "any",
+            "",
+            "estimate",
+            estimate=True,
+        ),
         # structure
-        i("Structure", "Trunk frame: carbon-fibre plates + 6061 standoffs/brackets", 1, 150.00, "fabricated", "", "estimate",
-          estimate=True),
-        i("Structure", "Thigh/calf tubes, feet (TPU), fasteners", 1, 60.00, "fabricated", "", "estimate", estimate=True),
+        i(
+            "Structure",
+            "Trunk frame: carbon-fibre plates + 6061 standoffs/brackets",
+            1,
+            150.00,
+            "fabricated",
+            "",
+            "estimate",
+            estimate=True,
+        ),
+        i(
+            "Structure",
+            "Thigh/calf tubes, feet (TPU), fasteners",
+            1,
+            60.00,
+            "fabricated",
+            "",
+            "estimate",
+            estimate=True,
+        ),
     ]

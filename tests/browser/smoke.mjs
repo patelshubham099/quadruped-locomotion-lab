@@ -77,6 +77,20 @@ if (allScenarios) {
   }
 }
 
+// Hardware section: key numbers, tables and all four diagrams render
+await page.waitForFunction(() => document.querySelectorAll("#hw-key .metric").length >= 6, { timeout: 15000 }).catch(() => {});
+const hwInfo = await page.evaluate(async () => {
+  const imgs = [...document.querySelectorAll("#hardware .hw-diagrams img")];
+  await Promise.all(imgs.map((i) => (i.complete ? null : new Promise((res) => { i.onload = i.onerror = res; }))));
+  return { cards: document.querySelectorAll("#hw-key .metric").length, tables: document.querySelectorAll("#hw-tables table").length,
+           imgs: imgs.map((i) => ({ src: i.getAttribute("src"), w: i.naturalWidth })) };
+});
+console.log("hardware:", JSON.stringify(hwInfo));
+if (hwInfo.cards < 6) fail(`hardware key numbers missing (${hwInfo.cards} cards)`);
+if (hwInfo.tables < 5) fail(`hardware tables missing (${hwInfo.tables})`);
+for (const im of hwInfo.imgs) if (!(im.w > 0)) fail(`hardware diagram did not load: ${im.src}`);
+if (hwInfo.imgs.length !== 4) fail(`expected 4 hardware diagrams, found ${hwInfo.imgs.length}`);
+
 const video = await page.evaluate(async () => {
   const v = document.getElementById("video");
   if (!v || !v.src) return { skipped: true };

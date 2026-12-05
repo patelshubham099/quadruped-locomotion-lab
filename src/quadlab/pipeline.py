@@ -122,5 +122,22 @@ def build_site(out: Path, names: list[str] | None = None, make_media: bool = Tru
     (out / "models").mkdir(exist_ok=True)
     (out / "models" / "ql12.xml").write_text(build_mjcf())
     (out / "models" / "ql12.urdf").write_text(build_urdf())
+    build_hardware(out / "hardware")
     (out / ".nojekyll").write_text("")
     return summary
+
+
+def build_hardware(out: Path) -> None:
+    """Hardware numbers, BOM and diagrams for the dashboard. Falls back to the committed diagrams
+    in docs/hardware when graphviz/schemdraw are not installed."""
+    from quadlab import hw_report
+
+    rep = hw_report.compute(run_sim=True)
+    try:
+        hw_report.write_outputs(rep, out, diagrams=True)
+    except Exception as e:
+        print(f"diagram generation unavailable ({e}); copying committed diagrams")
+        hw_report.write_outputs(rep, out, diagrams=False)
+        committed = SITE_SRC.parent / "docs" / "hardware"
+        for f in committed.glob("*.svg"):
+            shutil.copy(f, out / f.name)

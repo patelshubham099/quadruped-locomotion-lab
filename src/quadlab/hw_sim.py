@@ -60,18 +60,18 @@ def hardware_profile() -> Iterator[None]:
     rotor = chosen_actuator().motor.rotor_inertia
 
     class HardwareSim(orig):  # type: ignore[valid-type, misc]
-        def __init__(self, *args, **kw):  # noqa: ANN002, ANN003
+        def __init__(self, *args, **kw):
             p = kw.get("params") or RobotParams()
             kw["params"] = replace(p, rotor_inertia=rotor)
             kw.setdefault("ctrl_cfg", hw_controller_config())
             kw.setdefault("actuator", hw_sim_actuator())
             super().__init__(*args, **kw)
 
-    scenarios.QuadrupedSim = HardwareSim
+    scenarios.QuadrupedSim = HardwareSim  # type: ignore[misc]
     try:
         yield
     finally:
-        scenarios.QuadrupedSim = orig
+        scenarios.QuadrupedSim = orig  # type: ignore[misc]
 
 
 def run_hardware_suite(names: list[str] | None = None) -> dict[str, dict[str, object]]:
@@ -93,5 +93,7 @@ def run_hardware_logs(names: list[str]) -> tuple[dict[str, dict[str, np.ndarray]
             res = scenarios.SCENARIOS[name]()
             logs[name] = res.log
             m = scenarios.metrics(res)
-            mets[name] = {k: m[k] for k in ("fallen", "distance", "peak_torque", "peak_joint_speed", "mean_power") if k in m}
+            mets[name] = {
+                k: m[k] for k in ("fallen", "distance", "peak_torque", "peak_joint_speed", "mean_power") if k in m
+            }
     return logs, mets

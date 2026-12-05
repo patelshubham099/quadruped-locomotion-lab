@@ -23,6 +23,7 @@
       <a href="https://github.com/patelshubham099/quadruped-locomotion-lab">GitHub</a>
       <a href="https://github.com/patelshubham099/quadruped-locomotion-lab/blob/main/docs/calculations.md">Calculations</a>
       <a href="#calc">Tables</a>
+      <a href="#hardware">Hardware</a>
       <a href="#media">Renders</a>
     </nav>
   </header>
@@ -61,6 +62,19 @@
       <h2>Engineering calculations</h2>
       <p>Computed from the same parameters the simulator uses. The full derivation is in <a href="https://github.com/patelshubham099/quadruped-locomotion-lab/blob/main/docs/calculations.md">docs/calculations.md</a>.</p>
       <div id="calc-tables"></div>
+    </section>
+
+    <section id="hardware">
+      <h2>Hardware: build it for real</h2>
+      <p>A buildable bill of materials for the simulated robot: real, purchasable parts, with every number computed by <code>quadlab hardware</code> from the simulation logs re-run with the chosen motors. Full write-up in <a href="https://github.com/patelshubham099/quadruped-locomotion-lab/blob/main/docs/hardware.md">docs/hardware.md</a>.</p>
+      <div id="hw-key" class="metrics"></div>
+      <div class="hw-diagrams">
+        <figure><a href="hardware/system_block.svg" target="_blank"><img loading="lazy" src="hardware/system_block.svg" alt="System block diagram"></a><figcaption>System block diagram</figcaption></figure>
+        <figure><a href="hardware/power_entry_schematic.svg" target="_blank"><img loading="lazy" src="hardware/power_entry_schematic.svg" alt="Power entry schematic"></a><figcaption>Power entry: battery, fuse, anti-spark, pre-charge, e-stop loop</figcaption></figure>
+        <figure><a href="hardware/power_distribution.svg" target="_blank"><img loading="lazy" src="hardware/power_distribution.svg" alt="Power distribution"></a><figcaption>Power distribution with wire gauges and peak currents</figcaption></figure>
+        <figure><a href="hardware/can_topology.svg" target="_blank"><img loading="lazy" src="hardware/can_topology.svg" alt="CAN-FD topology"></a><figcaption>CAN-FD topology: one bus per leg</figcaption></figure>
+      </div>
+      <div id="hw-tables"></div>
     </section>
 
     <section id="media">

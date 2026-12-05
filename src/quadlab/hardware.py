@@ -22,6 +22,7 @@ from __future__ import annotations
 
 import math
 from dataclasses import dataclass, field
+from typing import Any
 
 import numpy as np
 
@@ -64,6 +65,8 @@ RATED_DELTA_T = 75.0  # winding temperature rise at the vendor continuous rating
 AMBIENT = 30.0  # [degC]
 WINDING_LIMIT = 120.0  # design limit, well below insulation class F (155 degC)
 V_CELL_NOM, V_CELL_MIN, V_CELL_MAX = 3.7, 3.0, 4.2
+DIY_GEARBOX_KG = 0.14  # two steel 3:1 planetary stages (ASSUMPTION, from gear volumes)
+DIY_HOUSING_KG = 0.10  # 6061 housing + carrier (ASSUMPTION)
 USABLE_DOD = 0.8  # use 80 % of the rated energy (LiPo longevity)
 
 
@@ -135,7 +138,7 @@ class Bus:
         return self.cells * V_CELL_MAX
 
 
-def battery_choice() -> list[dict[str, object]]:
+def battery_choice() -> list[dict[str, Any]]:
     """Why 8S: compare series counts against the driver limit and the joint speed demand."""
     act = chosen_actuator()
     rows = []
@@ -169,10 +172,10 @@ def _bus_reason(fast_enough: bool, margin: float) -> str:
 
 
 # ---------------------------------------------------------------------------- trade study
-def actuator_trade() -> list[dict[str, object]]:
+def actuator_trade() -> list[dict[str, Any]]:
     """Integrated actuators vs DIY (motor + 9:1 planetary + moteus) at the 8S bus."""
     bus = Bus()
-    rows: list[dict[str, object]] = []
+    rows: list[dict[str, Any]] = []
     for ia in (AK70_10, AK10_9_V3):
         w_nom = ia.no_load_rpm_out * bus.v_nom / ia.v_spec * 2 * math.pi / 60
         rows.append(
@@ -191,7 +194,8 @@ def actuator_trade() -> list[dict[str, object]]:
                 "meets_speed": w_nom >= SIM_NO_LOAD_SPEED,
             }
         )
-    for m, extra_mass in ((RO80_LITE, 0.30), (RO80_STD, 0.27), (RI80_KV75, 0.30), (RI100_KV105, 0.32)):
+    extra_mass = DIY_GEARBOX_KG + DIY_HOUSING_KG + 2 * SKF_61810.mass + MOTEUS_R411.mass + 0.02
+    for m in (RO80_LITE, RO80_STD, RI80_KV75, RI100_KV105):
         act = Actuator(m, MOTEUS_R411)
         diy_cost = m.price_usd + MOTEUS_R411.price_usd_qty10 + 2 * SKF_61810.price_eur / 0.923803 + 45 + 40 + 4
         backdrive = m.cogging * act.ratio / act.eta if m.cogging else None
@@ -229,7 +233,9 @@ class PowerResult:
     stats: dict[str, float] = field(default_factory=dict)
 
 
-def power_from_log(name: str, log: dict[str, np.ndarray], act: Actuator | None = None, bus: Bus | None = None) -> PowerResult:
+def power_from_log(
+    name: str, log: dict[str, np.ndarray], act: Actuator | None = None, bus: Bus | None = None
+) -> PowerResult:
     """Electrical power and currents implied by a simulated run."""
     act = act or chosen_actuator()
     bus = bus or Bus()
@@ -264,7 +270,7 @@ def power_from_log(name: str, log: dict[str, np.ndarray], act: Actuator | None =
     return PowerResult(name, dur, p_bus, p_leg, i_joint, p_cu, p_mech, t, p_joint, st)
 
 
-def thermal_from_log(log: dict[str, np.ndarray], act: Actuator | None = None) -> list[dict[str, object]]:
+def thermal_from_log(log: dict[str, np.ndarray], act: Actuator | None = None) -> list[dict[str, Any]]:
     """Per-joint RMS torque check against the continuous rating, and steady winding temperature.
 
     The vendor continuous rating already contains the thermal limit, so the primary check is
@@ -325,7 +331,7 @@ class Segment:
     max_drop_frac: float = 0.02
 
 
-def wire_at(seg: Segment, awg: int) -> dict[str, object]:
+def wire_at(seg: Segment, awg: int) -> dict[str, Any]:
     """Ampacity, round-trip resistance and drop of ``seg`` in a given gauge."""
     d = AWG_TABLE[awg]
     r = d["ohm_per_km"] / 1000 * 2 * seg.length_m  # round trip
@@ -344,7 +350,7 @@ def wire_at(seg: Segment, awg: int) -> dict[str, object]:
     }
 
 
-def size_wire(seg: Segment, derate: float = 1.25) -> dict[str, object]:
+def size_wire(seg: Segment, derate: float = 1.25) -> dict[str, Any]:
     """Smallest AWG meeting ampacity (continuous x derate) and the voltage-drop limit at peak."""
     for awg in sorted(AWG_TABLE, reverse=True):  # thinnest first
         w = wire_at(seg, awg)
@@ -380,7 +386,7 @@ def can_bus_load(rate_hz: float, servos_per_bus: int, cmd_bytes: int = 24, reply
     return t * rate_hz
 
 
-def can_table() -> list[dict[str, object]]:
+def can_table() -> list[dict[str, Any]]:
     rows = []
     for buses in (1, 2, 4):
         per = 12 // buses
@@ -434,8 +440,19 @@ def backemf_safe_speed(act: Actuator | None = None, v_limit: float = MOTEUS_R411
 LEWIS_Y = {12: 0.245, 15: 0.290, 17: 0.303, 20: 0.320, 24: 0.337, 30: 0.359, 40: 0.389, 60: 0.422}
 
 
-def planetary_stage(torque_out: float, zs: int, zp: int, zr: int, module: float, face: float, n_planets: int = 3,
-                    sun_rpm: float = 0.0, k_share: float = 1.2, e_mod: float = 206e9, nu: float = 0.3) -> dict[str, float]:
+def planetary_stage(
+    torque_out: float,
+    zs: int,
+    zp: int,
+    zr: int,
+    module: float,
+    face: float,
+    n_planets: int = 3,
+    sun_rpm: float = 0.0,
+    k_share: float = 1.2,
+    e_mod: float = 206e9,
+    nu: float = 0.3,
+) -> dict[str, float]:
     """Sun/planet mesh of a planetary stage (ring fixed, sun in, carrier out).
 
     Lewis bending stress with the Barth velocity factor and a Hertz contact stress estimate
@@ -476,8 +493,14 @@ def gearbox_design(peak_joint_torque: float, motor_rpm_max: float) -> dict[str, 
     return {"stage1": s1, "stage2": s2}
 
 
-def bearing_check(foot_force: float, lever: float, spacing: float = 0.016, radial: float | None = None,
-                  rpm: float = 30.0, hours: float | None = None) -> dict[str, float]:
+def bearing_check(
+    foot_force: float,
+    lever: float,
+    spacing: float = 0.016,
+    radial: float | None = None,
+    rpm: float = 30.0,
+    hours: float | None = None,
+) -> dict[str, float]:
     """Output bearing pair (2x 61810-2RS1, back-to-back) under the leg's tilting moment."""
     m = foot_force * lever
     fr = radial if radial is not None else foot_force
@@ -498,8 +521,8 @@ def bearing_check(foot_force: float, lever: float, spacing: float = 0.016, radia
 def mass_rollup() -> dict[str, float]:
     act_mass = {
         "motor (RO80 Lite)": RO80_LITE.mass,
-        "planetary 2-stage, steel (ASSUMPTION)": 0.14,
-        "housing + carrier, 6061 (ASSUMPTION)": 0.10,
+        "planetary 2-stage, steel (ASSUMPTION)": DIY_GEARBOX_KG,
+        "housing + carrier, 6061 (ASSUMPTION)": DIY_HOUSING_KG,
         "2x 61810-2RS1": 2 * SKF_61810.mass,
         "moteus r4.11 + fasteners + magnet": MOTEUS_R411.mass + 0.02,
     }
@@ -512,9 +535,15 @@ def mass_rollup() -> dict[str, float]:
         "thigh/calf links + feet (ASSUMPTION)": 4 * 0.25,
     }
     total = 12 * per_act + sum(other.values())
-    return {"per_actuator": per_act, **{f"actuator: {k}": v for k, v in act_mass.items()},
-            "actuators x12": 12 * per_act, **other, "total": total, "sim_mass": SIM_MASS,
-            "delta_pct": 100 * (total - SIM_MASS) / SIM_MASS}
+    return {
+        "per_actuator": per_act,
+        **{f"actuator: {k}": v for k, v in act_mass.items()},
+        "actuators x12": 12 * per_act,
+        **other,
+        "total": total,
+        "sim_mass": SIM_MASS,
+        "delta_pct": 100 * (total - SIM_MASS) / SIM_MASS,
+    }
 
 
 # ---------------------------------------------------------------------------- headline summary
@@ -549,19 +578,31 @@ def actuator_summary(act: Actuator | None = None) -> dict[str, float]:
     }
 
 
-def connector_check(i_branch_peak: float, i_branch_cont: float, i_main_peak: float, i_main_cont: float) -> list[dict[str, object]]:
+def connector_check(
+    i_branch_peak: float, i_branch_cont: float, i_main_peak: float, i_main_cont: float
+) -> list[dict[str, Any]]:
     x30, x90 = CONNECTORS["XT30"], CONNECTORS["XT90-S"]
     return [
-        {"where": "leg branch (mjpower-ss -> moteus chain)", "connector": "XT30", "i_cont": i_branch_cont,
-         "i_peak": i_branch_peak, "rating": f"{x30['cont']:.0f}/{x30['peak']:.0f} A",
-         "ok": i_branch_cont <= x30["cont"] and i_branch_peak <= x30["peak"]},
-        {"where": "battery -> mjpower-ss", "connector": "XT90-S (anti-spark)", "i_cont": i_main_cont,
-         "i_peak": i_main_peak, "rating": f"{x90['cont']:.0f}/{x90['peak']:.0f} A",
-         "ok": i_main_cont <= x90["cont"] and i_main_peak <= x90["peak"]},
+        {
+            "where": "leg branch (mjpower-ss -> moteus chain)",
+            "connector": "XT30",
+            "i_cont": i_branch_cont,
+            "i_peak": i_branch_peak,
+            "rating": f"{x30['cont']:.0f}/{x30['peak']:.0f} A",
+            "ok": i_branch_cont <= x30["cont"] and i_branch_peak <= x30["peak"],
+        },
+        {
+            "where": "battery -> mjpower-ss",
+            "connector": "XT90-S (anti-spark)",
+            "i_cont": i_main_cont,
+            "i_peak": i_main_peak,
+            "rating": f"{x90['cont']:.0f}/{x90['peak']:.0f} A",
+            "ok": i_main_cont <= x90["cont"] and i_main_peak <= x90["peak"],
+        },
     ]
 
 
-def fuse_check(i_main_cont: float, i_main_peak: float) -> dict[str, object]:
+def fuse_check(i_main_cont: float, i_main_peak: float) -> dict[str, Any]:
     return {
         "fuse": FUSE_40A["name"],
         "rating": FUSE_40A["rating_a"],
@@ -574,5 +615,5 @@ def fuse_check(i_main_cont: float, i_main_peak: float) -> dict[str, object]:
     }
 
 
-def pi3hat_summary() -> dict[str, object]:
+def pi3hat_summary() -> dict[str, Any]:
     return {k: v for k, v in PI3HAT.items() if k != "source"}
