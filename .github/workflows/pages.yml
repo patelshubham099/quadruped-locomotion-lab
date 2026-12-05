@@ -32,6 +32,18 @@ jobs:
       - run: pip install -e .
       - name: Build the dashboard from fresh simulations
         run: quadlab build-site --out public
+      - name: Browser smoke test (headless Chrome clicks Play on every scenario)
+        run: |
+          cd tests/browser && npm ci --no-audit --no-fund && cd ../..
+          python -m http.server -d public 8000 > /dev/null 2>&1 &
+          sleep 2
+          SMOKE_SCREENSHOT=phone.png node tests/browser/smoke.mjs http://localhost:8000/ --all
+      - if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: dashboard-phone-screenshot
+          path: phone.png
+          if-no-files-found: ignore
       - uses: actions/configure-pages@v6
       - uses: actions/upload-pages-artifact@v5
         with:
@@ -40,9 +52,27 @@ jobs:
   deploy:
     needs: build
     runs-on: ubuntu-latest
+    outputs:
+      page_url: ${{ steps.deployment.outputs.page_url }}
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - id: deployment
         uses: actions/deploy-pages@v5
+
+  verify-live:
+    needs: deploy
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Smoke-test the live site
+        env:
+          URL: ${{ needs.deploy.outputs.page_url }}
+        run: |
+          cd tests/browser && npm ci --no-audit --no-fund
+          for i in 1 2 3 4 5 6; do
+            code=$(curl -s -o /dev/null -w "%{http_code}" "https://patelshubham099.github.io/quadruped-locomotion-lab/")
+            [ "$code" = 200 ] && break; sleep 10
+          done
+          node smoke.mjs "https://patelshubham099.github.io/quadruped-locomotion-lab/"

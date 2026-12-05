@@ -1,0 +1,8 @@
+{
+  "name": "quadlab-dashboard-smoke",
+  "private": true,
+  "type": "module",
+  "description": "Headless-Chrome smoke test for the three.js dashboard",
+  "scripts": { "smoke": "node smoke.mjs" },
+  "dependencies": { "puppeteer-core": "^23.11.1" }
+}

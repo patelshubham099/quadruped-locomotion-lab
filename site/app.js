@@ -152,6 +152,13 @@ function buildWorld(d) {
 
 const V = (a) => new THREE.Vector3(a[0], a[1], a[2]);
 
+// three.js r170 cannot resize an existing position buffer in setFromPoints (it warns, then
+// throws when the point count changes), so line geometries get a fresh buffer every update.
+function setLinePoints(obj, pts) {
+  obj.geometry.dispose();
+  obj.geometry = new THREE.BufferGeometry().setFromPoints(pts);
+}
+
 function hull(pts) {
   const p = pts.map((q) => [q[0], q[1]]).sort((a, b) => a[0] - b[0] || a[1] - b[1]);
   if (p.length < 3) return p;
@@ -201,7 +208,7 @@ function setFrame(k) {
   polyLine.visible = polyFill.visible = comDot.visible = comLine.visible = polyOn;
   if (polyOn) {
     const ring = h.concat([h[0]]).map((p) => new THREE.Vector3(p[0], p[1], gz));
-    polyLine.geometry.setFromPoints(ring);
+    setLinePoints(polyLine, ring);
     if (h.length >= 3) {
       const shape = new THREE.Shape(h.map((p) => new THREE.Vector2(p[0], p[1])));
       polyFill.geometry.dispose();
@@ -211,11 +218,11 @@ function setFrame(k) {
     } else polyFill.visible = false;
     const c = d.com[k];
     comDot.position.set(c[0], c[1], gz);
-    comLine.geometry.setFromPoints([new THREE.Vector3(c[0], c[1], c[2]), new THREE.Vector3(c[0], c[1], gz)]);
+    setLinePoints(comLine, [new THREE.Vector3(c[0], c[1], c[2]), new THREE.Vector3(c[0], c[1], gz)]);
     comLine.computeLineDistances();
   }
   trail.visible = show("t-trail");
-  if (trail.visible) trail.geometry.setFromPoints(d.pos.slice(0, k + 1).filter((_, j) => j % 2 === 0).map((p) => new THREE.Vector3(p[0], p[1], 0.003)));
+  if (trail.visible) setLinePoints(trail, d.pos.slice(0, k + 1).filter((_, j) => j % 2 === 0).map((p) => new THREE.Vector3(p[0], p[1], 0.003)));
   const pu = d.push[k];
   const pm = Math.hypot(...pu);
   pushArrow.visible = pm > 1;
@@ -379,9 +386,12 @@ function seekTime(t) {
 
 let lastChart = 0;
 function loop(now) {
+  // schedule first: an exception in one frame must never freeze playback
+  requestAnimationFrame(loop);
   const dt = Math.min(0.1, (now - state.last) / 1000);
   state.last = now;
   const d = state.data;
+  try {
   if (d && state.playing) {
     state.simTime += dt * state.speed;
     const tEnd = d.t[d.t.length - 1];
@@ -395,7 +405,10 @@ function loop(now) {
   }
   controls.update();
   renderer.render(scene, camera);
-  requestAnimationFrame(loop);
+  } catch (e) {
+    state.errors = (state.errors || 0) + 1;
+    if (state.errors < 5) console.error("frame error", e);
+  }
 }
 
 function renderCalc(calc) {
