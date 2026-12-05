@@ -43,6 +43,34 @@ def _run(name: str, out: Path, plots: bool, video: bool, as_json: bool) -> int:
     return 1 if m["fallen"] else 0
 
 
+def _hardware(args: argparse.Namespace) -> int:
+    from quadlab import hw_report
+
+    rep = hw_report.compute(run_sim=not args.no_sim)
+    files = hw_report.write_outputs(rep, args.out, diagrams=not args.no_diagrams)
+    key = hw_report.key_numbers(rep)
+    if args.json:
+        print(json.dumps(key, indent=1))
+    else:
+        for k, v in key.items():
+            print(f"  {k:34s} {v:.4g}" if isinstance(v, float) else f"  {k:34s} {v}")
+        for f in files:
+            print(f"  wrote {f}")
+    rc = 0
+    if "hw_sim" in rep and any(m["fallen"] for m in rep["hw_sim"]["metrics"].values()):
+        print("ERROR: a scenario fell with the hardware profile")
+        rc = 1
+    if args.check_links:
+        res = hw_report.check_links(hw_report.all_urls())
+        for r in res:
+            print(f"  [{r['verdict']:11s}] {r['status']}  {r['url']}")
+        (args.out / "links.json").write_text(json.dumps(res, indent=1))
+        if any(r["verdict"] == "broken" for r in res):
+            print("ERROR: broken BOM links")
+            rc = 1
+    return rc
+
+
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(prog="quadlab", description="QL-12 quadruped locomotion lab")
     sub = ap.add_subparsers(dest="cmd", required=True)
@@ -77,6 +105,13 @@ def main(argv: list[str] | None = None) -> int:
     v.add_argument("scenario", nargs="?", default="tour")
 
     sub.add_parser("list", help="list scenarios")
+
+    h = sub.add_parser("hardware", help="hardware design numbers, BOM, harness and diagrams from the sim results")
+    h.add_argument("--out", type=Path, default=Path("docs/hardware"), help="output folder")
+    h.add_argument("--no-sim", action="store_true", help="skip the hardware-profile simulations (placeholder power)")
+    h.add_argument("--no-diagrams", action="store_true", help="skip the graphviz/schemdraw diagrams")
+    h.add_argument("--check-links", action="store_true", help="check every BOM link (fails only on 404/410/DNS)")
+    h.add_argument("--json", action="store_true", help="print the key numbers as JSON")
 
     args = ap.parse_args(argv)
     if args.cmd == "calc":
@@ -122,6 +157,8 @@ def main(argv: list[str] | None = None) -> int:
         (args.out / "ql12.urdf").write_text(build_urdf())
         print(f"wrote models to {args.out}")
         return 0
+    if args.cmd == "hardware":
+        return _hardware(args)
     if args.cmd == "view":  # pragma: no cover - interactive
         import time
 
