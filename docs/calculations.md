@@ -15,32 +15,42 @@ Each leg has three joints: hip abduction $q_1$ about the body $x$ axis, hip flex
 about $y$. With side sign $s$ (+1 left, -1 right), abduction offset $l_1$, thigh $l_2$ and calf $l_3$, the
 foot position relative to the abduction axis is
 
-$$
+
+```math
 p(q) = R_x(q_1)\begin{bmatrix} -l_2 \sin q_2 - l_3 \sin(q_2+q_3) \\ s\,l_1 \\ -l_2\cos q_2 - l_3\cos(q_2+q_3)\end{bmatrix}.
-$$
+```
+
 
 **Inverse kinematics** (closed form, knee-backward branch). In the leg plane the effective length is
 $L = \sqrt{p_y^2 + p_z^2 - l_1^2}$. Then
 
-$$
-q_1 = \operatorname{atan2}(p_z, p_y) - \operatorname{atan2}(-L, s\,l_1),\qquad
+
+```math
+q_1 = \mathrm{atan2}(p_z, p_y) - \mathrm{atan2}(-L, s\,l_1),\qquad
 q_3 = -\arccos\frac{p_x^2 + L^2 - l_2^2 - l_3^2}{2 l_2 l_3},
-$$
-$$
-q_2 = \operatorname{atan2}(-p_x, L) - \operatorname{atan2}(l_3 \sin q_3,\ l_2 + l_3\cos q_3).
-$$
+```
+
+
+```math
+q_2 = \mathrm{atan2}(-p_x, L) - \mathrm{atan2}(l_3 \sin q_3,\ l_2 + l_3\cos q_3).
+```
+
 
 **Foot Jacobian** $J = \partial p / \partial q$ (analytic, checked against finite differences in the tests):
 with $v$ the bracketed vector above,
-$J_{:,1} = \frac{dR_x}{dq_1} v$, $J_{:,2} = R_x(q_1)\,[-l_2 c_2 - l_3 c_{23},\ 0,\ l_2 s_2 + l_3 s_{23}]^\top$,
-$J_{:,3} = R_x(q_1)\,[-l_3 c_{23},\ 0,\ l_3 s_{23}]^\top$.
+$J_{:,1} = \frac{dR_x}{dq_1} v$, $J_{:,2} = R_x(q_1)\ [-l_2 c_2 - l_3 c_{23},\ 0,\ l_2 s_2 + l_3 s_{23}]^\top$,
+$J_{:,3} = R_x(q_1)\ [-l_3 c_{23},\ 0,\ l_3 s_{23}]^\top$.
 The leg is singular when the knee is straight ($q_3 = 0$, manipulability $\sqrt{\det JJ^\top} = 0$).
 
 ## 2. Statics
 
 By virtual work, the joint torques that hold a ground reaction force $f$ on the foot are
 
-$$\tau = -J^\top R^\top f_w$$
+
+```math
+\tau = -J^\top R^\top f_w
+```
+
 
 ($R$: body-to-world rotation). The controller adds the gravity torque of the leg's own links,
 $\tau_g = -\sum_k J_{c,k}^\top m_k R^\top g$, so the foot force really equals the commanded $f$.
@@ -50,16 +60,22 @@ $\tau_g = -\sum_k J_{c,k}^\top m_k R^\top g$, so the foot force really equals th
 The robot is a floating base with 6 + 12 degrees of freedom. Summing the Newton-Euler equations of all links
 gives the centroidal dynamics, exact for any multibody system:
 
-$$ m\ddot c = \sum_i f_i + m g,\qquad \dot h_G = \sum_i (p_i - c)\times f_i $$
+
+```math
+m\ddot c = \sum_i f_i + m g,\qquad \dot h_G = \sum_i (p_i - c)\times f_i
+```
+
 
 with $c$ the CoM and $h_G$ the centroidal angular momentum. The **single-rigid-body (SRB)** model
 approximates $h_G \approx I\omega$ with a constant inertia, and for small roll/pitch:
 
-$$
+
+```math
 \dot\Theta \approx R_z(\psi)^\top\omega,\quad \dot p = v,\quad
 \dot\omega = \hat I^{-1}\sum_i r_i\times f_i,\quad \dot v = \tfrac1m \sum_i f_i + g,
 \quad \hat I = R_z I R_z^\top
-$$
+```
+
 
 This is linear in the state $x = [\Theta, p, \omega, v, g]$ and the forces $f$, so $\dot x = A x + B f$.
 $A$ is nilpotent ($A^3=0$), which gives the exact discretisation
@@ -69,8 +85,12 @@ $A_d = I + A\Delta t + A^2\Delta t^2/2$, $B_d = (I\Delta t + A\Delta t^2/2 + A^2
 
 Stacking the horizon, $X = A_{qp}x_0 + B_{qp}U$, and the MPC solves
 
-$$\min_U\ (X - X_{ref})^\top L (X - X_{ref}) + \alpha \lVert U - U_{ref}\rVert^2
-\quad\text{s.t.}\quad |f_x|,|f_y| \le \mu f_z,\ 0 \le f_z \le f_{max},\ f_i = 0 \text{ in swing.}$$
+
+```math
+\min_U\ (X - X_{ref})^\top L (X - X_{ref}) + \alpha \lVert U - U_{ref}\rVert^2
+\quad\text{s.t.}\quad |f_x|,|f_y| \le \mu f_z,\ 0 \le f_z \le f_{max},\ f_i = 0 \text{ in swing.}
+```
+
 
 $U_{ref}$ shares the weight equally among the planned stance feet (the paper regularises towards zero, which
 makes the predicted trajectory sag at the end of the horizon). Forces of feet planned to be in swing are
@@ -85,7 +105,11 @@ $T_{st} = \beta T$, swing time $T_{sw} = (1-\beta) T$, stride length $= vT$, sta
 Swing feet follow a cubic Bezier, $p(s) = p_0 + (p_f - p_0)(3s^2 - 2s^3)$, with a separate up/down
 profile in $z$. The touchdown target is Raibert's heuristic with a centripetal term:
 
-$$p_f = p_{hip}(t_{td}) + \tfrac{T_{st}}{2}v_{cmd} + k_v(v - v_{cmd}) + \tfrac12\sqrt{h/g}\,(v\times\omega_{cmd}).$$
+
+```math
+p_f = p_{hip}(t_{td}) + \tfrac{T_{st}}{2}v_{cmd} + k_v(v - v_{cmd}) + \tfrac12\sqrt{h/g}\,(v\times\omega_{cmd}).
+```
+
 
 ## 6. Stability
 
